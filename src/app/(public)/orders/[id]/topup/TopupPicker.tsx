@@ -16,6 +16,13 @@ import { PolicyAgreement } from '@/app/(public)/destinations/[code]/CheckoutForm
 interface Props {
   orderId: string;
   packages: TopupPackage[];
+  /**
+   * ⚠️ THE PARENT ORDER'S KEY. Topping up is a transaction against
+   * somebody's eSIM, and the API now requires the caller to hold
+   * `resume` over the parent before it will price one — so without
+   * this the picker cannot buy anything.
+   */
+  accessToken?: string;
 }
 
 let _stripeP: Promise<Stripe | null> | null = null;
@@ -28,10 +35,12 @@ const stripeP = () => {
   return _stripeP;
 };
 
-export const TopupPicker: React.FC<Props> = ({ orderId, packages }) => {
+export const TopupPicker: React.FC<Props> = ({ orderId, packages, accessToken }) => {
   const [selectedId, setSelectedId] = useState<string | null>(packages[0]?.id ?? null);
   const [clientSecret, setClientSecret] = useState<string | null>(null);
   const [topupId, setTopupId] = useState<string | null>(null);
+  /** Returned once by the checkout; the receipt cannot open without it. */
+  const [topupToken, setTopupToken] = useState<string | undefined>(undefined);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   // Same agreement gate as the main checkout — the customer must
@@ -53,9 +62,11 @@ export const TopupPicker: React.FC<Props> = ({ orderId, packages }) => {
     setBusy(true);
     setError(null);
     try {
-      const res = await api.topupCheckout({ orderId, packageId: selectedId });
+      const res = await api.topupCheckout({ orderId, packageId: selectedId }, accessToken);
       setClientSecret(res.clientSecret);
       setTopupId(res.topupId);
+      /* Returned once; it is the only way into the top-up receipt. */
+      setTopupToken(res.accessToken);
     } catch (err) {
       setError((err as Error).message);
     } finally {
@@ -75,7 +86,7 @@ export const TopupPicker: React.FC<Props> = ({ orderId, packages }) => {
         <Elements
           stripe={stripeP()}
           options={{ clientSecret, appearance: { theme: 'stripe' } }}>
-          <PayStep topupId={topupId} />
+          <PayStep topupId={topupId} topupToken={topupToken} parentToken={accessToken} />
         </Elements>
         <p className="mt-4 inline-flex items-center gap-1.5 text-xs text-ink-500">
           <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
@@ -142,7 +153,26 @@ export const TopupPicker: React.FC<Props> = ({ orderId, packages }) => {
   );
 };
 
-const PayStep: React.FC<{ topupId: string }> = ({ topupId }) => {
+/**
+ * Where a paid top-up lands, carrying both keys it needs: its own to
+ * open the receipt, and the parent's so the link back to the eSIM
+ * still opens too.
+ */
+const receiptHref = (topupId: string, topupToken?: string, parentToken?: string): string => {
+  const q = new URLSearchParams();
+  if (topupToken) q.set('t', topupToken);
+  if (parentToken) q.set('parent', parentToken);
+  const qs = q.toString();
+  return `/topups/${topupId}${qs ? `?${qs}` : ''}`;
+};
+
+const PayStep: React.FC<{
+  topupId: string;
+  /** The top-up's own key — the receipt page will not open without it. */
+  topupToken?: string;
+  /** The parent's key, so "back to your eSIM" still works from there. */
+  parentToken?: string;
+}> = ({ topupId, topupToken, parentToken }) => {
   const stripe = useStripe();
   const elements = useElements();
   const router = useRouter();
@@ -156,7 +186,7 @@ const PayStep: React.FC<{ topupId: string }> = ({ topupId }) => {
     setSubmitting(true);
     const result = await stripe.confirmPayment({
       elements,
-      confirmParams: { return_url: `${window.location.origin}/topups/${topupId}` },
+      confirmParams: { return_url: `${window.location.origin}${receiptHref(topupId, topupToken, parentToken)}` },
       redirect: 'if_required',
     });
     setSubmitting(false);
@@ -164,7 +194,7 @@ const PayStep: React.FC<{ topupId: string }> = ({ topupId }) => {
       setError(result.error.message ?? 'Payment failed.');
       return;
     }
-    router.push(`/topups/${topupId}`);
+    router.push(receiptHref(topupId, topupToken, parentToken));
   };
 
   return (

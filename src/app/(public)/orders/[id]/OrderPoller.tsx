@@ -37,7 +37,10 @@ import { api, type OrderDetail, type InstallInstructions, type UsageSnapshot, ty
 import { cn } from '@/lib/cn';
 import { fmtPrice } from '@/lib/price';
 
-export const OrderPoller: React.FC<{ initial: OrderDetail }> = ({ initial }) => {
+export const OrderPoller: React.FC<{ initial: OrderDetail; accessToken?: string }> = ({
+  initial,
+  accessToken,
+}) => {
   const [order, setOrder] = useState(initial);
 
   useEffect(() => {
@@ -45,7 +48,9 @@ export const OrderPoller: React.FC<{ initial: OrderDetail }> = ({ initial }) => 
     let cancelled = false;
     const id = setInterval(async () => {
       try {
-        const next = await api.order(order.id);
+        /* Same key the server render used — without it every poll
+           after the first paint answers 404. */
+        const next = await api.order(order.id, accessToken);
         if (cancelled) return;
         setOrder(next);
         if (next.status !== 'pending') clearInterval(id);
@@ -55,7 +60,7 @@ export const OrderPoller: React.FC<{ initial: OrderDetail }> = ({ initial }) => 
       }
     }, 3000);
     return () => { cancelled = true; clearInterval(id); };
-  }, [order.id, order.status]);
+  }, [order.id, order.status, accessToken]);
 
   if (order.status === 'fulfillment_failed') return <Failed order={order} />;
   if (order.status === 'cancelled') return <Expired order={order} />;
@@ -75,7 +80,7 @@ export const OrderPoller: React.FC<{ initial: OrderDetail }> = ({ initial }) => 
   //      "Loading your eSIM…" view and keep polling.
   if (order.status === 'pending') {
     if (order.stripeClientSecret) {
-      return <ResumePayment order={order} clientSecret={order.stripeClientSecret} />;
+      return <ResumePayment order={order} clientSecret={order.stripeClientSecret} accessToken={accessToken} />;
     }
     const ageMs = Date.now() - Date.parse(order.createdAt ?? '');
     const stale = Number.isFinite(ageMs) && ageMs > 5 * 60_000;
@@ -168,9 +173,10 @@ const stripePromise = (): Promise<Stripe | null> => {
 // order row is created, and the existing receipt_email + metadata
 // (orderId, packageId) stay attached so the webhook still fulfills
 // correctly when payment completes.
-const ResumePayment: React.FC<{ order: OrderDetail; clientSecret: string }> = ({
+const ResumePayment: React.FC<{ order: OrderDetail; clientSecret: string; accessToken?: string }> = ({
   order,
   clientSecret,
+  accessToken,
 }) => {
   const options = useMemo(
     () => ({
@@ -212,7 +218,7 @@ const ResumePayment: React.FC<{ order: OrderDetail; clientSecret: string }> = ({
 
       <div className="rounded-3xl bg-white border border-ink-100 shadow-soft p-5 sm:p-6">
         <Elements stripe={stripePromise()} options={options}>
-          <ResumePaymentForm order={order} />
+          <ResumePaymentForm order={order} accessToken={accessToken} />
         </Elements>
       </div>
 
@@ -223,7 +229,7 @@ const ResumePayment: React.FC<{ order: OrderDetail; clientSecret: string }> = ({
   );
 };
 
-const ResumePaymentForm: React.FC<{ order: OrderDetail }> = ({ order }) => {
+const ResumePaymentForm: React.FC<{ order: OrderDetail; accessToken?: string }> = ({ order, accessToken }) => {
   const stripe = useStripe();
   const elements = useElements();
   const [submitting, setSubmitting] = useState(false);
@@ -239,7 +245,15 @@ const ResumePaymentForm: React.FC<{ order: OrderDetail }> = ({ order }) => {
       // Land back on the same /orders/:id page; the poller will
       // detect status===fulfilled within seconds and swap to the
       // Fulfilled view automatically.
-      confirmParams: { return_url: `${window.location.origin}/orders/${order.id}` },
+      /* ⚠️ THE KEY SURVIVES THE ROUND TRIP THROUGH STRIPE, or the
+         customer is returned to a receipt that cannot read the order
+         they have just paid for. Stripe appends its own parameters
+         with `&`, so an existing query string is preserved. */
+      confirmParams: {
+        return_url: `${window.location.origin}/orders/${order.id}${
+          accessToken ? `?t=${encodeURIComponent(accessToken)}` : ''
+        }`,
+      },
       redirect: 'if_required',
     });
     setSubmitting(false);
@@ -279,26 +293,26 @@ const ResumePaymentForm: React.FC<{ order: OrderDetail }> = ({ order }) => {
   );
 };
 
-const Fulfilled: React.FC<{ order: OrderDetail }> = ({ order }) => {
+const Fulfilled: React.FC<{ order: OrderDetail; accessToken?: string }> = ({ order, accessToken }) => {
   const [instructions, setInstructions] = useState<InstallInstructions | null>(null);
   const [usage, setUsage] = useState<UsageSnapshot | null>(null);
 
   const fetchUsage = async () => {
     try {
-      const next = await api.usage(order.id);
+      const next = await api.usage(order.id, accessToken);
       setUsage(next);
     } catch { /* ignore — keep last good snapshot */ }
   };
   useEffect(() => {
     // Fetch once on mount — instructions don't change.
-    api.installInstructions(order.id).then(setInstructions).catch(() => {});
+    api.installInstructions(order.id, 'en', accessToken).then(setInstructions).catch(() => {});
     // Usage refreshes on each tab focus + initial mount.
     void fetchUsage();
     const onFocus = () => { void fetchUsage(); };
     window.addEventListener('focus', onFocus);
     return () => window.removeEventListener('focus', onFocus);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [order.id]);
+  }, [order.id, accessToken]);
 
   const iccid = instructions?.iccid ?? null;
 
@@ -339,7 +353,7 @@ const Fulfilled: React.FC<{ order: OrderDetail }> = ({ order }) => {
       {/* Top-up CTA */}
       {iccid ? (
         <Link
-          href={`/orders/${order.id}/topup`}
+          href={`/orders/${order.id}/topup${accessToken ? `?t=${encodeURIComponent(accessToken)}` : ''}`}
           className="block rounded-3xl bg-ink-900 text-white p-5 hover:bg-ink-800 transition group">
           <div className="flex items-center justify-between">
             <div>

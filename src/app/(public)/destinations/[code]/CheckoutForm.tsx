@@ -17,7 +17,7 @@ import {
 } from '@stripe/react-stripe-js';
 import Link from 'next/link';
 import { ShieldCheck, ArrowRight, Lock, LogIn } from 'lucide-react';
-import { api, type CustomerPackage } from '@/lib/api';
+import { api, clearCartToken, type CustomerPackage } from '@/lib/api';
 import { cn } from '@/lib/cn';
 import { fmtPrice } from '@/lib/price';
 
@@ -51,6 +51,13 @@ const stripePromise = (): Promise<Stripe | null> => {
 
 export const CheckoutForm: React.FC<Props> = ({ pkg, user, loginNext, selectedCountryCode }) => {
   const [orderId, setOrderId] = useState<string | null>(null);
+  /**
+   * ⚠️ RETURNED ONCE, AND IT IS THE ONLY WAY BACK INTO THIS ORDER.
+   * An order id stopped being enough to open its own receipt, so
+   * every link this flow builds has to carry the capability the API
+   * minted for this buyer.
+   */
+  const [accessToken, setAccessToken] = useState<string | undefined>(undefined);
   const [clientSecret, setClientSecret] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -73,10 +80,16 @@ export const CheckoutForm: React.FC<Props> = ({ pkg, user, loginNext, selectedCo
       const res = await api.checkout({
         packageId: pkg.id,
         email: user.email,
-        customerId: user.id,
+        /* ⚠️ `customerId` is gone. The API stopped taking the buyer's
+           word for whose order this is — it derives the owner from the
+           verified session — and a signed-in customer still finds this
+           purchase because their history matches on address too. */
         selectedCountryCode,
       });
       setOrderId(res.orderId);
+      setAccessToken(res.accessToken);
+      /* Every line is reserved; the next purchase is a new one. */
+      clearCartToken();
       setClientSecret(res.clientSecret);
     } catch (err) {
       setError((err as Error).message);
@@ -212,7 +225,11 @@ export const PolicyAgreement: React.FC<{ agreed: boolean; onChange: (v: boolean)
   </label>
 );
 
-const PaymentStep: React.FC<{ orderId: string; pkg: CustomerPackage }> = ({ orderId, pkg }) => {
+/** Where a paid order lands, carrying the key that opens it. */
+const receiptHref = (orderId: string, accessToken?: string): string =>
+  `/orders/${orderId}${accessToken ? `?t=${encodeURIComponent(accessToken)}` : ''}`;
+
+const PaymentStep: React.FC<{ orderId: string; accessToken?: string; pkg: CustomerPackage }> = ({ orderId, accessToken, pkg }) => {
   const stripe = useStripe();
   const elements = useElements();
   const router = useRouter();
@@ -226,7 +243,11 @@ const PaymentStep: React.FC<{ orderId: string; pkg: CustomerPackage }> = ({ orde
     setSubmitting(true);
     const result = await stripe.confirmPayment({
       elements,
-      confirmParams: { return_url: `${window.location.origin}/orders/${orderId}` },
+      /* ⚠️ THE KEY SURVIVES THE ROUND TRIP THROUGH STRIPE. Without it
+         the customer lands on a receipt that cannot read the order
+         they have just paid for. Stripe appends its own parameters
+         with `&`, so the query string is preserved. */
+      confirmParams: { return_url: `${window.location.origin}${receiptHref(orderId, accessToken)}` },
       redirect: 'if_required',
     });
     setSubmitting(false);
@@ -234,7 +255,7 @@ const PaymentStep: React.FC<{ orderId: string; pkg: CustomerPackage }> = ({ orde
       setError(result.error.message ?? 'Payment failed.');
       return;
     }
-    router.push(`/orders/${orderId}`);
+    router.push(receiptHref(orderId, accessToken));
   };
 
   return (

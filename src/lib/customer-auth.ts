@@ -84,9 +84,20 @@ interface CustomerApiHistory {
 // they're not signed in so callers can render the public empty
 // state cleanly.
 export const fetchMyEsims = async (): Promise<CustomerApiHistory | null> => {
-  const user = await customerUser();
-  if (!user?.id) return null;
-  const res = await fetch(`${apiBase()}/v1/my-esims?customerId=${encodeURIComponent(String(user.id))}`, {
+  /**
+   * ⚠️ THE CALLER NO LONGER NAMES THE CUSTOMER. This passed
+   * `?customerId=` and the API returned that person's history to
+   * whoever asked — so the id in a cookie, or any id at all, was a
+   * key to somebody's purchases. The API now takes the identity from
+   * the session Sinai issued and ignores the question entirely.
+   *
+   * The token is read here, on the server, because the cookie holding
+   * it is httpOnly: it never reaches the browser and must not.
+   */
+  const token = await customerToken();
+  if (!token) return null;
+  const res = await fetch(`${apiBase()}/v1/my-esims`, {
+    headers: { Authorization: `Bearer ${token}` },
     cache: 'no-store',
   });
   if (!res.ok) return null;

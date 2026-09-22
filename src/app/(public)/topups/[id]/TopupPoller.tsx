@@ -6,7 +6,10 @@ import { CheckCircle2, Clock, Database } from 'lucide-react';
 import { api, type TopupDetail } from '@/lib/api';
 import { fmtPrice } from '@/lib/price';
 
-export const TopupPoller: React.FC<{ initial: TopupDetail }> = ({ initial }) => {
+export const TopupPoller: React.FC<{ initial: TopupDetail; accessToken?: string }> = ({
+  initial,
+  accessToken,
+}) => {
   const [topup, setTopup] = useState(initial);
 
   useEffect(() => {
@@ -14,7 +17,9 @@ export const TopupPoller: React.FC<{ initial: TopupDetail }> = ({ initial }) => 
     let cancelled = false;
     const id = setInterval(async () => {
       try {
-        const next = await api.topup(topup.id);
+        /* The poll needs the same key the first read used, or it
+           starts answering 404 the moment the page is interactive. */
+        const next = await api.topup(topup.id, accessToken);
         if (cancelled) return;
         setTopup(next);
         if (next.status !== 'pending') clearInterval(id);
@@ -23,7 +28,7 @@ export const TopupPoller: React.FC<{ initial: TopupDetail }> = ({ initial }) => 
       }
     }, 3000);
     return () => { cancelled = true; clearInterval(id); };
-  }, [topup.id, topup.status]);
+  }, [topup.id, topup.status, accessToken]);
 
   if (topup.status === 'pending') {
     return (
