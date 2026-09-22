@@ -17,7 +17,7 @@ import {
 } from '@stripe/react-stripe-js';
 import Link from 'next/link';
 import { ShieldCheck, ArrowRight, Lock, LogIn } from 'lucide-react';
-import { api, clearCartToken, type CustomerPackage } from '@/lib/api';
+import { api, type CustomerPackage } from '@/lib/api';
 import { cn } from '@/lib/cn';
 import { fmtPrice } from '@/lib/price';
 
@@ -88,8 +88,6 @@ export const CheckoutForm: React.FC<Props> = ({ pkg, user, loginNext, selectedCo
       });
       setOrderId(res.orderId);
       setAccessToken(res.accessToken);
-      /* Every line is reserved; the next purchase is a new one. */
-      clearCartToken();
       setClientSecret(res.clientSecret);
     } catch (err) {
       setError((err as Error).message);

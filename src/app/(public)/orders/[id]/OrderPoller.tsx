@@ -33,7 +33,7 @@ import {
   RotateCcw,
   Lock,
 } from 'lucide-react';
-import { api, type OrderDetail, type InstallInstructions, type UsageSnapshot, type DeviceInstructions } from '@/lib/api';
+import { api, clearCartToken, type OrderDetail, type InstallInstructions, type UsageSnapshot, type DeviceInstructions } from '@/lib/api';
 import { cn } from '@/lib/cn';
 import { fmtPrice } from '@/lib/price';
 
@@ -42,6 +42,20 @@ export const OrderPoller: React.FC<{ initial: OrderDetail; accessToken?: string 
   accessToken,
 }) => {
   const [order, setOrder] = useState(initial);
+
+  /**
+   * ⚠️ THE ATTEMPT ENDS HERE, NOT AT THE CHECKOUT FORM. Clearing the
+   * cart token the moment an order row existed looked tidy and
+   * defeated the whole point: a declined card sends the customer back
+   * through the plans, and with the token already gone the next
+   * submit minted a fresh key and bought the data a second time —
+   * exactly the retry loop the key exists to collapse. The attempt is
+   * over when the order leaves `pending`, whichever way it left.
+   */
+  useEffect(() => {
+    if (order.status === 'pending') return;
+    clearCartToken();
+  }, [order.status]);
 
   useEffect(() => {
     if (order.status !== 'pending') return;
