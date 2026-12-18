@@ -4,7 +4,7 @@
 // so it doesn't inherit this layout and can render bare.
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { LayoutDashboard, ListChecks, LogOut, Calculator } from 'lucide-react';
+import { LayoutDashboard, ListChecks, LogOut, Calculator, ShieldAlert } from 'lucide-react';
 import { adminApi } from '@/lib/admin';
 import { logoutAction } from '@/lib/admin-actions';
 
@@ -13,6 +13,8 @@ export const metadata = { title: 'Team dashboard' };
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const hasToken = await adminApi.hasToken();
   if (!hasToken) redirect('/admin/login');
+  /* How many payments wait for a person: shown on the menu so none sits unseen. Never blocks the page. */
+  const waiting = (await adminApi.paymentReviews('open').catch(() => null))?.reviews.length ?? 0;
 
   return (
     <div className="min-h-screen bg-ink-50 flex">
@@ -51,6 +53,17 @@ export default async function AdminLayout({ children }: { children: React.ReactN
             Orders
           </Link>
           <Link
+            href="/admin/payments"
+            className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-ink-700 hover:bg-ink-50 hover:text-ink-900 transition">
+            <ShieldAlert className="h-4 w-4" />
+            Payments to check
+            {waiting > 0 ? (
+              <span className="ml-auto rounded-full bg-orange-500 px-2 py-0.5 text-[11px] font-bold text-white" aria-label={`${waiting} waiting`}>
+                {waiting}
+              </span>
+            ) : null}
+          </Link>
+          <Link
             href="/admin/settings"
             className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-ink-700 hover:bg-ink-50 hover:text-ink-900 transition">
             <Calculator className="h-4 w-4" />
@@ -75,11 +88,16 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         <Link href="/admin" className="font-extrabold tracking-tight">
           Sinai<span className="text-brand-500">Taxi</span> · Team
         </Link>
-        <form action={logoutAction}>
-          <button type="submit" className="text-xs font-semibold text-ink-500 hover:text-ink-900">
-            Sign out
-          </button>
-        </form>
+        <div className="flex items-center gap-4">
+          <Link href="/admin/payments" className="text-xs font-semibold text-ink-700 hover:text-ink-900">
+            Payments{waiting > 0 ? <span className="ml-1 rounded-full bg-orange-500 px-1.5 py-0.5 text-[10px] font-bold text-white">{waiting}</span> : null}
+          </Link>
+          <form action={logoutAction}>
+            <button type="submit" className="text-xs font-semibold text-ink-500 hover:text-ink-900">
+              Sign out
+            </button>
+          </form>
+        </div>
       </header>
 
       <div className="flex-1 min-w-0 md:py-0 pt-14">
