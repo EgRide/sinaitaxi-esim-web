@@ -35,6 +35,7 @@ import {
 } from 'lucide-react';
 import { api, clearCartToken, type OrderDetail, type InstallInstructions, type UsageSnapshot, type DeviceInstructions } from '@/lib/api';
 import { cn } from '@/lib/cn';
+import { orderPhase, pollEveryMs } from '@/lib/orderPhase';
 import { fmtPrice } from '@/lib/price';
 
 export const OrderPoller: React.FC<{ initial: OrderDetail; accessToken?: string }> = ({
@@ -57,8 +58,12 @@ export const OrderPoller: React.FC<{ initial: OrderDetail; accessToken?: string 
     clearCartToken();
   }, [order.status]);
 
+  /* ⚠️ Keep asking until the eSIM is ready or the order has settled — not only while `pending`. After the payment the
+     order is `paid`, then `processing`, for a few seconds; stopping there showed "ready" with no QR (lib/orderPhase.ts). */
+  const phase = orderPhase(order);
+  const every = pollEveryMs(phase);
   useEffect(() => {
-    if (order.status !== 'pending') return;
+    if (every === null) return;
     let cancelled = false;
     const id = setInterval(async () => {
       try {
@@ -67,17 +72,20 @@ export const OrderPoller: React.FC<{ initial: OrderDetail; accessToken?: string 
         const next = await api.order(order.id, accessToken);
         if (cancelled) return;
         setOrder(next);
-        if (next.status !== 'pending') clearInterval(id);
       } catch {
         // Swallow — keep retrying. Spurious failures during
         // poll shouldn't break the UI.
       }
-    }, 3000);
+    }, every);
     return () => { cancelled = true; clearInterval(id); };
-  }, [order.id, order.status, accessToken]);
+  }, [order.id, every, accessToken]);
 
-  if (order.status === 'fulfillment_failed') return <Failed order={order} />;
-  if (order.status === 'cancelled') return <Expired order={order} />;
+  if (phase === 'failed') return <Failed order={order} />;
+  if (phase === 'cancelled') return <Expired order={order} />;
+  if (phase === 'preparing') return <Preparing order={order} />;
+  if (phase === 'checking') return <Checking order={order} />;
+  if (phase === 'refunding' || phase === 'refunded') return <Refunded order={order} done={phase === 'refunded'} />;
+  if (phase === 'other') return <Unclear order={order} />;
   // Pending — three sub-states keyed on what Stripe says about
   // the PaymentIntent. We treat the client secret as the source
   // of truth, not order age:
@@ -92,7 +100,7 @@ export const OrderPoller: React.FC<{ initial: OrderDetail; accessToken?: string 
   //   3. No clientSecret, stale order — payment succeeded but
   //      the webhook fulfilment got stuck. Show the neutral
   //      "Loading your eSIM…" view and keep polling.
-  if (order.status === 'pending') {
+  if (phase === 'awaiting_payment') {
     if (order.stripeClientSecret) {
       return <ResumePayment order={order} clientSecret={order.stripeClientSecret} accessToken={accessToken} />;
     }
@@ -100,8 +108,66 @@ export const OrderPoller: React.FC<{ initial: OrderDetail; accessToken?: string 
     const stale = Number.isFinite(ageMs) && ageMs > 5 * 60_000;
     return stale ? <ResumingHistory /> : <Pending />;
   }
-  return <Fulfilled order={order} />;
+  /* ⚠️ The link's key goes on to the QR, install and usage requests too: without it a guest's QR answered 404 and the
+     page said "QR unavailable" right after paying (18 Dec 2026). */
+  return <Fulfilled order={order} accessToken={accessToken} />;
 };
+
+// Paid; the eSIM is being bought. Usually a few seconds.
+const Preparing: React.FC<{ order: OrderDetail }> = ({ order }) => (
+  <div className="flex flex-col items-center gap-4 py-16">
+    <div className="animate-spin h-10 w-10 rounded-full border-4 border-brand-500 border-t-transparent" />
+    <h1 className="text-xl font-bold">Payment received. Getting your eSIM ready…</h1>
+    <p className="text-sm text-ink-600 text-center max-w-sm">
+      This usually takes a few seconds. You can leave this page open:
+      we&apos;ll also email the QR code to <strong>{order.email}</strong>.
+    </p>
+  </div>
+);
+
+// The payment check held the payment for a person to look at. Nothing is bought until it is approved; a payment that
+// is not approved is refunded in full.
+const Checking: React.FC<{ order: OrderDetail }> = ({ order }) => (
+  <div className="rounded-3xl border border-amber-200 bg-amber-50 p-6 sm:p-8 text-center">
+    <div className="grid place-items-center w-14 h-14 rounded-2xl bg-amber-100 text-amber-700 mx-auto mb-4">
+      <Clock className="h-7 w-7" />
+    </div>
+    <h1 className="text-2xl font-extrabold tracking-tight">We&apos;re checking your payment</h1>
+    <p className="text-sm text-ink-700 mt-2 max-w-sm mx-auto leading-relaxed">
+      Some payments get a quick check by our team before the eSIM is sent.
+      Once it&apos;s approved, your eSIM appears here and we email it to{' '}
+      <strong>{order.email}</strong>. If we can&apos;t approve it, the full amount
+      goes back to your card.
+    </p>
+    <p className="text-xs text-ink-500 mt-4">Reference: {order.id}</p>
+  </div>
+);
+
+const Refunded: React.FC<{ order: OrderDetail; done: boolean }> = ({ order, done }) => (
+  <div className="rounded-3xl border border-ink-100 bg-white p-6 sm:p-8 text-center">
+    <div className="grid place-items-center w-14 h-14 rounded-2xl bg-ink-100 text-ink-500 mx-auto mb-4">
+      <RotateCcw className="h-7 w-7" />
+    </div>
+    <h1 className="text-2xl font-extrabold tracking-tight">{done ? 'This order was refunded' : 'Your refund is on its way'}</h1>
+    <p className="text-sm text-ink-600 mt-2 max-w-sm mx-auto leading-relaxed">
+      The money goes back to the card you paid with. How long it takes to show
+      depends on your bank. Questions: <a className="underline" href="mailto:sales@sinaitaxi.com">sales@sinaitaxi.com</a>.
+    </p>
+    <p className="text-xs text-ink-500 mt-4">Reference: {order.id}</p>
+  </div>
+);
+
+// A status this page does not know yet. Never shown as ready.
+const Unclear: React.FC<{ order: OrderDetail }> = ({ order }) => (
+  <div className="rounded-3xl border border-ink-100 bg-white p-6 sm:p-8 text-center">
+    <h1 className="text-2xl font-extrabold tracking-tight">We&apos;re looking at this order</h1>
+    <p className="text-sm text-ink-600 mt-2 max-w-sm mx-auto leading-relaxed">
+      Your eSIM isn&apos;t ready to show here. Email{' '}
+      <a className="underline" href="mailto:sales@sinaitaxi.com">sales@sinaitaxi.com</a> with the reference below and we&apos;ll help.
+    </p>
+    <p className="text-xs text-ink-500 mt-4">Reference: {order.id}</p>
+  </div>
+);
 
 const Pending = () => (
   <div className="flex flex-col items-center gap-4 py-16">

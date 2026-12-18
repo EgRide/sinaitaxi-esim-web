@@ -7,6 +7,7 @@
 // can render display info (name, email) without hitting the API
 // again on every request.
 import { cookies } from 'next/headers';
+import type { OrderStatus } from './orderPhase';
 
 export const CUSTOMER_TOKEN_COOKIE = 'customer_token';
 export const CUSTOMER_USER_COOKIE = 'customer_user';
@@ -46,7 +47,8 @@ export const isCustomerSignedIn = async (): Promise<boolean> => {
 interface CustomerApiHistory {
   orders: Array<{
     id: string;
-    status: 'pending' | 'fulfilled' | 'fulfillment_failed' | 'cancelled';
+    status: OrderStatus;
+    stage?: 'checking' | null;
     email: string;
     quantity: number;
     currency: string;
@@ -71,7 +73,8 @@ interface CustomerApiHistory {
     id: string;
     parentOrderId: string;
     iccid: string;
-    status: 'pending' | 'fulfilled' | 'fulfillment_failed' | 'cancelled';
+    status: OrderStatus;
+    stage?: 'checking' | null;
     currency: string;
     retailPrice: number;
     fulfilledAt: string | null;

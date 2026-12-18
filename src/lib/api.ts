@@ -10,6 +10,8 @@
 // API repo's internal types. When the contract changes, update
 // here AND the API together.
 
+import type { OrderStatus } from './orderPhase';
+
 export interface Country {
   code: string;
   name: string;
@@ -59,7 +61,9 @@ export interface OrderDetail {
    * never completed payment. The Stripe PaymentIntent is voided at
    * the same time so the card isn't held.
    */
-  status: 'pending' | 'fulfilled' | 'fulfillment_failed' | 'cancelled';
+  status: OrderStatus;
+  /** `checking` while the payment check holds the payment for a person (status reads `paid`). See lib/orderPhase.ts. */
+  stage?: 'checking' | null;
   email: string;
   quantity: number;
   currency: string;
@@ -179,7 +183,8 @@ export interface TopupDetail {
   parentOrderId: string;
   iccid: string;
   email: string;
-  status: 'pending' | 'fulfilled' | 'fulfillment_failed';
+  status: OrderStatus;
+  stage?: 'checking' | null;
   currency: string;
   retailPrice: number;
   fulfilledAt: string | null;

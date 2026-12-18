@@ -2,13 +2,14 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Smartphone, ArrowRight, Clock, CheckCircle2, XCircle, Ban, Plus, PlusCircle } from 'lucide-react';
 import { fetchMyEsims } from '@/lib/customer-auth';
+import { orderPhase, type OrderPhase } from '@/lib/orderPhase';
 
 export const metadata: Metadata = {
   title: 'My eSIMs',
   description: 'Every eSIM and top-up you have purchased.',
 };
 
-type Status = 'pending' | 'fulfilled' | 'fulfillment_failed' | 'cancelled';
+type Status = OrderPhase;
 
 interface TopupSummary {
   id: string;
@@ -45,7 +46,7 @@ export default async function MyEsimsPage() {
     for (const o of history.orders) {
       ordersById.set(o.id, {
         id: o.id,
-        status: o.status,
+        status: orderPhase(o),
         title: o.package.title,
         data: o.package.data,
         validity: o.package.validity,
@@ -63,7 +64,7 @@ export default async function MyEsimsPage() {
     for (const t of history.topups) {
       const summary: TopupSummary = {
         id: t.id,
-        status: t.status,
+        status: orderPhase(t),
         data: t.package.data,
         validity: t.package.validity,
         createdAt: t.createdAt,
@@ -205,12 +206,18 @@ export default async function MyEsimsPage() {
 }
 
 const StatusBadge: React.FC<{ status: Status }> = ({ status }) => {
-  const map = {
-    fulfilled:           { label: 'Active',    icon: <CheckCircle2 className="h-3 w-3" />, cls: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
-    pending:             { label: 'Pending',   icon: <Clock className="h-3 w-3" />,        cls: 'bg-amber-50 text-amber-700 border-amber-200' },
-    fulfillment_failed:  { label: 'Failed',    icon: <XCircle className="h-3 w-3" />,      cls: 'bg-red-50 text-red-700 border-red-200' },
-    cancelled:           { label: 'Expired',   icon: <Ban className="h-3 w-3" />,          cls: 'bg-ink-50 text-ink-500 border-ink-200' },
-  } as const;
+  /* Every phase has a badge: an unknown status used to crash the whole page (lib/orderPhase.ts). */
+  const map: Record<OrderPhase, { label: string; icon: React.ReactNode; cls: string }> = {
+    ready:            { label: 'Active',          icon: <CheckCircle2 className="h-3 w-3" />, cls: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
+    awaiting_payment: { label: 'Pending',         icon: <Clock className="h-3 w-3" />,        cls: 'bg-amber-50 text-amber-700 border-amber-200' },
+    preparing:        { label: 'Getting ready',   icon: <Clock className="h-3 w-3" />,        cls: 'bg-amber-50 text-amber-700 border-amber-200' },
+    checking:         { label: 'Payment check',   icon: <Clock className="h-3 w-3" />,        cls: 'bg-amber-50 text-amber-700 border-amber-200' },
+    failed:           { label: 'Failed',          icon: <XCircle className="h-3 w-3" />,      cls: 'bg-red-50 text-red-700 border-red-200' },
+    refunding:        { label: 'Refund pending',  icon: <Ban className="h-3 w-3" />,          cls: 'bg-ink-50 text-ink-500 border-ink-200' },
+    refunded:         { label: 'Refunded',        icon: <Ban className="h-3 w-3" />,          cls: 'bg-ink-50 text-ink-500 border-ink-200' },
+    cancelled:        { label: 'Expired',         icon: <Ban className="h-3 w-3" />,          cls: 'bg-ink-50 text-ink-500 border-ink-200' },
+    other:            { label: 'In review',       icon: <Clock className="h-3 w-3" />,        cls: 'bg-ink-50 text-ink-500 border-ink-200' },
+  };
   const m = map[status];
   return (
     <span className={`inline-flex items-center gap-1 mt-1.5 px-1.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide border ${m.cls}`}>
