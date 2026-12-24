@@ -6,6 +6,7 @@ import { createServer } from 'node:http';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { files as filesOf, readAll } from './before';
+import { claimIn } from './claims';
 import { start } from './fake/esim';
 import { DIST, linkOf, metaOf, attr, mustBeFake, nodes, root, run, un, wordsOf, type Said } from './kit';
 import { LIVE } from '../src/site/live-address';
@@ -32,10 +33,10 @@ const compare = (old: Record<string, Said>, now: Record<string, Said>, count: nu
     /* Meant: private pages and the one-time password page were open to search engines before. */
     say(open(n) === open(o) || (PRIVATE.test(path) && !open(n)), 'may be indexed', open(o), open(n));
     if (PRIVATE.test(path)) continue;
-    /* Meant: “· Sinai Taxi eSIM” stood twice in the titles of the legal pages. */
-    say(n.title === o.title.replace(/( · Sinai Taxi eSIM)\1$/, '$1'), 'title', o.title, n.title);
-    /* Meant: “200+” became the real number. */
-    say(n.description === o.description?.replace('200+', String(count)), 'description', o.description, n.description);
+    /* Meant: “· Sinai Taxi eSIM” stood twice in the titles of the legal pages. “In 60 seconds” is gone (scripts/claims.ts). */
+    say(n.title === o.title.replace(/( · Sinai Taxi eSIM)\1$/, '$1').replace(' in 60 seconds', ''), 'title', o.title, n.title);
+    /* Meant: “200+” became the real number, “for any country in 60 seconds” became “for your trip online”. */
+    say(n.description === o.description?.replace('200+', String(count)).replace('for any country in 60 seconds', 'for your trip online'), 'description', o.description, n.description);
     /* Meant: pages that named the home page as their original now name themselves. */
     const own = `${LIVE}${path.split('?')[0]!.replace(/\/$/, '')}`; say(n.canonical === o.canonical || (o.canonical === LIVE && n.canonical === own), 'canonical', o.canonical, n.canonical);
     say(!o.ogImage || n.ogImage, 'sharing picture', o.ogImage, n.ogImage); ok(o.ld.every((t) => n.ld.includes(t)), `${key}: structured data lost: ${o.ld.filter((t) => !n.ld.includes(t))}`);
@@ -48,8 +49,9 @@ const main = async () => {
   mustBeFake(); forget();
   const pings: any[] = []; const near = createServer((q, r) => { let t = ''; q.on('data', (c) => { t += c; }).on('end', () => { pings.push(JSON.parse(t)); r.end(); }); }); await new Promise<void>((r) => near.listen(0, '127.0.0.1', () => r()));
   const fake = await start(); let fakeOn = true; const running: Array<{ stop: () => void }> = [];
-  const real = await run({ INDEXNOW_KEY: 'check-key-1234', REVALIDATE_SECRET: 'check-secret', INDEXNOW_ENDPOINT: `http://127.0.0.1:${(near.address() as { port: number }).port}/` }); running.push(real);
-  const copy = await run({ SITE_INDEXING: 'off' }); running.push(copy); const other = await run({ SITE_URL: 'https://copy.example.com' }); running.push(other);
+  const real = await run({ VERCEL_ENV: 'production', INDEXNOW_KEY: 'check-key-1234', REVALIDATE_SECRET: 'check-secret', INDEXNOW_ENDPOINT: `http://127.0.0.1:${(near.address() as { port: number }).port}/` }); running.push(real);
+  const copy = await run({ SITE_INDEXING: 'off' }); running.push(copy); const other = await run({ SITE_URL: 'https://copy.example.com' }); running.push(other); const preview = await run({ VERCEL_ENV: 'preview' }); running.push(preview);
+  const unproven = (where: string, text: string) => { const c = claimIn(text); ok(!c, `${where}: a claim nobody can prove: “${c}”`); };
   const here = (u: string) => u.replace(LIVE, real.site); const get = (p: string, init?: RequestInit) => fetch(p.startsWith('http') ? here(p) : real.site + p, { redirect: 'manual', ...init });
   try {
     // Before and after
@@ -78,6 +80,7 @@ const main = async () => {
       ok(title.length >= 15 && title.length <= 100, `${p}: title length (${title.length}: ${title})`); ok(!titles.has(title), `${p}: its own title (also ${titles.get(title)})`); titles.set(title, p);
       ok(d.length >= 60 && d.length <= 220, `${p}: description length (${d.length})`); ok(!about.has(d), `${p}: its own description (also ${about.get(d)})`); about.set(d, p);
       ok(linkOf(h, 'canonical')?.replace(/\/$/, '') === loc.replace(/\/$/, ''), `${p}: canonical is itself (${linkOf(h, 'canonical')})`);
+      unproven(p, [title, d, ...['og:title', 'og:description', 'twitter:title', 'twitter:description', 'keywords'].map((x) => metaOf(h, x) ?? ''), wordsOf(h), JSON.stringify(nodes(h))].join('\n'));
       const og = metaOf(h, 'og:image'); ok(og && metaOf(h, 'og:title') && metaOf(h, 'twitter:card') === 'summary_large_image', `${p}: sharing picture and title`); if (og) pictures.add(og);
       const text = wordsOf(h); ok(text.split(' ').length > 120, `${p}: its words are in the page the server sends`); ok(!/\b200\+|undefined|NaN|\[object/.test(text), `${p}: no fixed “200+”, no broken words`);
       ok(gzipSync(h).length < 60_000, `${p}: small page (${Math.round(gzipSync(h).length / 1024)} kB)`); ok(ms < 1500, `${p}: answers fast (${Math.round(ms)} ms)`);
@@ -89,7 +92,7 @@ const main = async () => {
       if (p.startsWith('/destinations/')) { const x = of('Product')[0]; ok(x, `${p}: Product`); if (x) { ok(text.includes(x.offers.lowPrice), `${p}: lowest price ${x.offers.lowPrice} is on the page`); ok(new RegExp(`\\b${x.offers.offerCount} plans?\\b`).test(text), `${p}: ${x.offers.offerCount} plans are on the page`); pictures.add(x.image); } }
       ok(!/aggregateRating|"Review"/.test(JSON.stringify(ld)), `${p}: no reviews or ratings, we have none`);
       const md = linkOf(h, 'alternate', 'text/markdown'); ok(md, `${p}: names its Markdown copy`);
-      if (md) { const r = await get(md); const t = await r.text(); ok(r.status === 200 && /text\/markdown/.test(r.headers.get('content-type') ?? '') && t.startsWith('# ') && t.length > 200, `${p}: Markdown copy opens (${r.status})`); ok(!/undefined|\[object|NaN|\b200\+/.test(t), `${p}: Markdown copy is clean`); }
+      if (md) { const r = await get(md); const t = await r.text(); ok(r.status === 200 && /text\/markdown/.test(r.headers.get('content-type') ?? '') && t.startsWith('# ') && t.length > 200, `${p}: Markdown copy opens (${r.status})`); ok(!/undefined|\[object|NaN|\b200\+/.test(t), `${p}: Markdown copy is clean`); unproven(`${p}: Markdown copy`, t); }
       for (const m of h.matchAll(/<a\s[^>]*>/g)) { const href = attr(m[0], 'href'); if (!href) continue; const own = href.replace(LIVE, ''); if (own.startsWith('#')) targets.push([p, own.slice(1)]); else if (own.startsWith('/')) { const [q, a] = own.split('#'); links.add(q || '/'); if (a) targets.push([q || '/', a]); } }
     }
     for (const l of links) { const r = await get(l); ok(r.status < 400, `link ${l} opens (${r.status})`); }
@@ -102,7 +105,7 @@ const main = async () => {
     for (const p of ['/destinations/zz', '/destinations/nowhere', '/nothing-here', '/nothing-here.md', '/destinations/zz.md', '/orders/none', '/topups/none']) { const r = await get(p); ok(r.status === 404, `${p}: 404 (${r.status})`); }
 
     // AI readers
-    for (const f of ['/llms.txt', '/llms-full.txt']) { const r = await get(f); const t = await r.text(); ok(r.status === 200 && /text\/plain/.test(r.headers.get('content-type') ?? '') && t.startsWith('# Sinai Taxi'), `${f} opens`); for (const w of [`${count} destinations`, '+44 1748 220006', 'sales@sinaitaxi.com', 'Egypt', '/api/mcp']) ok(t.includes(w), `${f} says ${w}`); ok(!/undefined|\[object|NaN|\b200\+/.test(t), `${f} is clean`); if (f === '/llms.txt') for (const m of t.matchAll(/\((https:\/\/esim\.sinaitaxi\.com[^)]*)\)/g)) { const x = await get(m[1]!); ok(x.status === 200, `${f}: ${m[1]} opens (${x.status})`); } }
+    for (const f of ['/llms.txt', '/llms-full.txt']) { const r = await get(f); const t = await r.text(); ok(r.status === 200 && /text\/plain/.test(r.headers.get('content-type') ?? '') && t.startsWith('# Sinai Taxi'), `${f} opens`); for (const w of [`${count} destinations`, '+44 1748 220006', 'sales@sinaitaxi.com', 'Egypt', '/api/mcp']) ok(t.includes(w), `${f} says ${w}`); ok(!/undefined|\[object|NaN|\b200\+/.test(t), `${f} is clean`); unproven(f, t); if (f === '/llms.txt') for (const m of t.matchAll(/\((https:\/\/esim\.sinaitaxi\.com[^)]*)\)/g)) { const x = await get(m[1]!); ok(x.status === 200, `${f}: ${m[1]} opens (${x.status})`); } }
 
     // Public data and MCP
     const list = await get('/api/public/esim/destinations'); const lj = await list.json() as any; ok(list.headers.get('access-control-allow-origin') === '*' && lj.data.count === count, 'public destinations: all of them, any site may read');
@@ -111,6 +114,7 @@ const main = async () => {
     const rpc = async (method: string, params?: object, id: number | undefined = 1) => { const r = await get('/api/mcp', { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream' }, body: JSON.stringify({ jsonrpc: '2.0', ...(id ? { id } : {}), method, params }) }); return { status: r.status, body: r.status === 202 ? null : (await r.json()) as any }; };
     ok((await rpc('initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'check', version: '1' } })).body.result.protocolVersion === '2025-06-18', 'MCP: initialize'); ok((await rpc('notifications/initialized', undefined, 0)).status === 202, 'MCP: a notice has no answer');
     const tools = (await rpc('tools/list')).body.result.tools; ok(tools.length === 3 && tools.every((t: any) => t.annotations.readOnlyHint === true), 'MCP: three tools, all read only');
+    unproven('MCP: how it works', JSON.stringify((await rpc('tools/call', { name: 'how_it_works', arguments: {} })).body)); unproven('MCP: tools', JSON.stringify(tools)); unproven('public info', await (await get('/api/public/info')).text());
     const mp = (await rpc('tools/call', { name: 'get_plans', arguments: { country: 'EG' } })).body.result; ok(!mp.isError && mp.structuredContent.plans.length > 0, 'MCP: live plans'); ok((await rpc('tools/call', { name: 'get_plans', arguments: { country: 'x' } })).body.result.isError === true, 'MCP: a wrong question is refused'); ok((await rpc('tools/call', { name: 'buy' })).body.error.code === -32602, 'MCP: nothing can buy');
 
     // IndexNow
@@ -118,7 +122,7 @@ const main = async () => {
     const said = await (await get('/api/revalidate', { method: 'POST', headers: { authorization: 'Bearer check-secret', 'content-type': 'application/json' }, body: JSON.stringify({ paths: ['/destinations/eg'] }) })).json() as any; ok(said.data?.told === 1 && pings[0]?.urlList?.[0] === `${LIVE}/destinations/eg` && pings[0].key === 'check-key-1234', 'IndexNow is told about a changed page');
 
     // A test copy, by its switch or by its address
-    for (const [name, c] of [['switched off', copy], ['another address', other]] as const) { ok(/User-Agent: \*\nDisallow: \/\s*$/.test((await (await fetch(`${c.site}/robots.txt`)).text()).trim()), `test copy (${name}): robots.txt is closed`); ok(!(await (await fetch(`${c.site}/sitemap.xml`)).text()).includes('<url>'), `test copy (${name}): empty site map`); for (const p of ['/', '/destinations/eg', '/how-it-works', '/terms', '/login']) ok(/noindex/.test(metaOf(await (await fetch(c.site + p)).text(), 'robots') ?? ''), `test copy (${name}): ${p} is noindex`); }
+    for (const [name, c] of [['switched off', copy], ['another address', other], ['Vercel preview', preview]] as const) { ok(/User-Agent: \*\nDisallow: \/\s*$/.test((await (await fetch(`${c.site}/robots.txt`)).text()).trim()), `test copy (${name}): robots.txt is closed`); ok(!(await (await fetch(`${c.site}/sitemap.xml`)).text()).includes('<url>'), `test copy (${name}): empty site map`); for (const p of ['/', '/destinations/eg', '/how-it-works', '/terms', '/login']) ok(/noindex/.test(metaOf(await (await fetch(c.site + p)).text(), 'robots') ?? ''), `test copy (${name}): ${p} is noindex`); }
 
     // The eSIM service is down: nothing may read as "we sell nowhere", no page may look deleted
     await fake.close(); fakeOn = false; for (const r of running.splice(0)) r.stop(); forget(); const down = await run(); running.push(down); const ask = (p: string) => fetch(down.site + p, { redirect: 'manual' });

@@ -66,7 +66,7 @@ export const PackageList: React.FC<Props> = ({ packages, country, user, loginNex
       .filter(p => p.validity >= b.min && p.validity <= b.max)
       .sort((a, b) => {
         // Unlimited tab: longer validity = better. Standard tab:
-        // cheapest first (so "Best value" lands at the top).
+        // cheapest first (so "Lowest price" lands at the top).
         if (tab === 'unlimited') return b.validity - a.validity;
         return a.retailPrice - b.retailPrice;
       });
@@ -92,7 +92,7 @@ export const PackageList: React.FC<Props> = ({ packages, country, user, loginNex
     {filtered.length === 0 ? <Empty icon="calendar-x" title={bucket === 'any' ? `No ${tab === 'unlimited' ? 'Unlimited' : 'Standard'} plans for ${country}` : `No ${tab === 'unlimited' ? 'Unlimited' : 'Standard'} plans match this duration`} action={bucket === 'any' ? <Btn kind="soft" onClick={() => pick(tab === 'unlimited' ? 'standard' : 'unlimited')}>{tab === 'unlimited' ? 'See Standard plans' : 'See Unlimited plans'}</Btn> : <Btn kind="soft" onClick={() => setBucket('any')}>Show any duration</Btn>}>{bucket === 'any' ? 'Try the other kind of plan.' : 'Try another filter.'}</Empty> : null}
     <ul className="flex flex-col gap-14">{filtered.map(pkg => { const open = expanded === pkg.id && !paused; const id = `buy-${pkg.id}`; return (
       <li key={pkg.id} id={`plan-${pkg.id}`} className={clsx('overflow-hidden r-28 bg-surface', open ? 'border-2 border-primary' : 'border border-line')}>
-        <PlanHead pkg={pkg} unl={tab === 'unlimited'} badge={tab === 'unlimited' ? (pkg.id === recommendedId ? <Badge tone="navy" icon="crown">Most popular</Badge> : null) : pkg.id === cheapestId ? <Badge>Best value</Badge> : pkg.id === recommendedId ? <Badge tone="blue">Most data</Badge> : null} onCompat={() => setCompatOpen(true)}
+        <PlanHead pkg={pkg} unl={tab === 'unlimited'} badge={tab === 'unlimited' ? (pkg.id === recommendedId ? <Badge tone="navy" icon="crown">Longest</Badge> : null) : pkg.id === cheapestId ? <Badge>Lowest price</Badge> : pkg.id === recommendedId ? <Badge tone="blue">Most data</Badge> : null} onCompat={() => setCompatOpen(true)}
           button={paused ? <Btn kind="line" h={48} disabled>Not on sale now</Btn> : <Btn kind={open ? 'line' : 'soft'} h={48} after={open ? undefined : 'arrow-right'} aria-expanded={open} aria-controls={open ? id : undefined} onClick={() => setExpanded(prev => (prev === pkg.id ? null : pkg.id))}>{open ? 'Hide' : tab === 'unlimited' ? 'Get this plan' : 'Select'}<span className="sr-only">, {pkg.data}, {days(pkg.validity)}</span></Btn>} />
         {open && <div id={id} className="grid grid-cols-[1fr_1.05fr] items-start gap-28 border-t border-line bg-fill p-22 ph:grid-cols-1 ph:p-18"><PackageDetails pkg={pkg} /><CheckoutForm pkg={pkg} user={user} loginNext={loginNext} selectedCountryCode={selectedCountryCode} onStarted={(started) => { setPaying({ pkg, started }); window.scrollTo(0, 0); }} onRefused={(m) => { if (isPaused(m)) setPaused(m); }} /></div>}
       </li>); })}</ul>

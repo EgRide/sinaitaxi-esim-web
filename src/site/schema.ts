@@ -13,7 +13,7 @@ export const organization = (n: number) => ({
   address: { '@type': 'PostalAddress', streetAddress: COMPANY.address.street, addressLocality: COMPANY.address.city, postalCode: COMPANY.address.postcode, addressCountry: COMPANY.address.country },
 });
 export const website = (n: number) => ({
-  ...ctx, '@type': 'WebSite', '@id': `${LIVE}#website`, url: LIVE, name: 'Sinai Taxi eSIM', description: `Buy an eSIM for any country in 60 seconds. ${n > 0 ? `${n} destinations, ` : ''}EUR pricing, instant activation.`, inLanguage: 'en', publisher: { '@id': ORG },
+  ...ctx, '@type': 'WebSite', '@id': `${LIVE}#website`, url: LIVE, name: 'Sinai Taxi eSIM', description: `Buy an eSIM for your trip online. ${n > 0 ? `${n} destinations, ` : ''}EUR pricing, instant activation.`, inLanguage: 'en', publisher: { '@id': ORG },
   potentialAction: { '@type': 'SearchAction', target: { '@type': 'EntryPoint', urlTemplate: `${LIVE}/?q={search_term_string}` }, 'query-input': 'required name=search_term_string' },
 });
 export const faq = (items: Array<{ q: string; a: string }>) => ({ ...ctx, '@type': 'FAQPage', mainEntity: items.map((i) => ({ '@type': 'Question', name: i.q, acceptedAnswer: { '@type': 'Answer', text: i.a } })) });

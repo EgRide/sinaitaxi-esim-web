@@ -40,7 +40,7 @@ export const HOW_FAQ: Qa[] = [
   { q: "What happens if I don’t use all my data?", a: "Data doesn’t roll over after the validity window ends. Pick a plan that matches your trip length and usage. 5 to 10 GB is usually plenty for a one-week trip with maps, social media and the occasional video call." },
   { q: "Can I top up if I run out?", a: "Yes. Open your order, scroll to Top up this eSIM, pick a refill plan, and pay. The top-up adds fresh data to the same eSIM, with no reinstall needed." },
   { q: "Do I need to remove the eSIM when I get home?", a: "No. Just switch it off in Settings; it stays installed silently. Next time you travel to the same country you can reuse it if validity hasn’t expired, or top it up. Most modern phones can hold 8 or more eSIM profiles." },
-  { q: "Why is Sinai Taxi cheaper than carrier roaming?", a: "Roaming bundles are profit centres for your home carrier: you’re paying retail for the carrier’s relationship with the foreign network. We buy the same wholesale data Airalo negotiates directly with 600+ carriers worldwide and pass most of the saving on." },
+  { q: "How is this different from carrier roaming?", a: "Your home carrier sets its own price for using a foreign network. We buy wholesale data through Airalo and sell it at one price, shown before you pay." },
   { q: "Is my payment safe?", a: "Yes. We use Stripe to process every payment. Sinai Taxi never sees or stores your card number; only Stripe does." },
 ];
 
@@ -57,9 +57,9 @@ export const eight = (n: number): Array<{ icon: IconName; t: string; s: string }
   { icon: "radio", t: "A proven network partner", s: "Your data runs on local networks through Airalo, our network partner, wrapped in a checkout that respects your time." },
 ];
 export const COMPARE = { head: ['', 'Sinai Taxi eSIM', 'Carrier roaming', 'Kiosk SIM card'], rows: [
-  ['Setup before flying', 'Yes', 'Yes', 'No'], ['Cost compared with your home network', '80% less', 'Full price', '60% less'], ['No SIM swap or eject pin', 'Yes', 'Yes', 'No'], ['Keep your home number', 'Yes', 'Yes', 'Partial'], ['Pay in EUR', 'Yes', 'Depends', 'No'],
+  ['Setup before flying', 'Yes', 'Yes', 'No'], ['No SIM swap or eject pin', 'Yes', 'Yes', 'No'], ['Keep your home number', 'Yes', 'Yes', 'Partial'], ['Pay in EUR', 'Yes', 'Depends', 'No'],
   ['Instant top-up mid-trip', 'Yes', 'Depends', 'No'], ['Refund if it doesn’t work', 'Yes', 'Rare', 'No'], ['QR code can be re-issued', 'Yes', 'Not applicable', 'No'],
-], note: 'Cost comparison based on representative travel data plans across major EU and US carriers (Vodafone, Verizon, Orange, T-Mobile) versus equivalent Sinai Taxi plans, October 2025.' };
+] };
 export const DONT = [
   { t: "No countdown pressure", s: "No fake countdown timers. No “3 people are viewing this plan” messages. No exit pop-ups. The price is the price." },
   { t: "No subscription traps", s: "Every plan is a one-time purchase. Top-ups are explicit, not auto-renewing." },
@@ -78,7 +78,7 @@ export const PHONES = [
   "Open the order page on a second device, or print the QR.",
   "On the iPhone you want to install on, open Settings, then Cellular (or Mobile Data).",
   "Tap Add eSIM and choose Use QR code.",
-  "Point the camera at the QR. iOS detects it in 1 to 2 seconds.",
+  "Point the camera at the QR and wait until iOS detects it.",
   "Confirm the carrier name and tap Continue. Label this line Travel so it doesn’t get confused with your home line.",
   "Set the travel line as your Mobile Data line. Keep your home line for calls and texts.",
 ], hand: 'Manual entry, if the QR fails', handSteps: [
@@ -117,7 +117,7 @@ export const TROUBLE: Qa[] = [
 export const INSTALL_FAQ: Qa[] = [
   { q: "Which iPhones support eSIM?", a: "iPhone XS, XS Max, XR and every model after. iPhones bought in the US since the iPhone 14 are eSIM-only, with no physical SIM tray. Older iPhones such as the iPhone X, 8, and 7 do not support eSIM and need a physical travel SIM instead." },
   { q: "Which Android phones support eSIM?", a: "Most flagships since 2019: Samsung Galaxy S20 series and later, Pixel 3 and later, OnePlus 11 and 12, Xiaomi 13 and 14, Huawei P40 and later where Google services are present. Not all regional variants ship with eSIM enabled. For example, some Samsung Galaxy phones sold in Hong Kong, China and India do not have eSIM hardware." },
-  { q: "How long does activation take?", a: "Installation takes about a minute. Activation on the foreign network happens automatically when you switch on the line at your destination, usually within a few minutes of landing and turning off airplane mode." },
+  { q: "How long does activation take?", a: "You install it by scanning one QR code. Activation on the foreign network happens automatically when you switch on the line at your destination and turn off airplane mode." },
   { q: "I scanned the QR code but nothing happens", a: "On iPhone, open the camera app first, point at the QR code, and tap the yellow banner that appears. On Android, you may need to open Settings, then Mobile network, then Add eSIM, then Scan QR before scanning." },
   { q: "My phone says “No service” after landing", a: "Toggle airplane mode off and on. Then go to Settings, then Cellular, tap your travel line, and make sure Data Roaming is enabled for that line specifically." },
   { q: "Can I use the eSIM on more than one device?", a: "No. An eSIM profile can only be installed on one device. The QR code is single-use. If you accidentally remove the profile, contact support." },

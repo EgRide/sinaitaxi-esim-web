@@ -4,8 +4,8 @@ Each point was unclear or a choice; the safest option was taken. "Owner" marks w
 
 ## Same as before
 
-- Payment, order, polling, sign-in and admin code (`src/lib`, `src/data`, `src/app/api/session`) is untouched. `tests/names.test.ts` compares it with the last version before the new look (42fc06d). Two small files stand beside it: `customer-switch.ts` and `topup-actions.ts`.
-- **One line of it did change: admin "Sign out" did not sign out.** It deleted the cookie for `/` while the session is kept for `/admin`, so the session stayed valid in the browser for up to 8 hours. The live site still has this until it is replaced or fixed.
+- Payment, order, polling, sign-in and admin code (`src/lib`, `src/data`, `src/app/api/session`) is the live site's. `tests/names.test.ts` compares it with the live version last merged here (8da32a1). Two small files stand beside it: `customer-switch.ts` and `topup-actions.ts`.
+- Merged from the live site on 24 December 2026: the admin "Sign out" fix, the removed rating and the removed claims.
 - Every address, redirect and status is the same. `npm run check:seo -- --list` prints every difference from the old site; `tests/before.json` holds the old answers.
 - The admin pages keep their own look (`src/app/admin.css`) and functions. They had no new design. They show the right logo now, and some spacing moved by a few pixels.
 
@@ -26,8 +26,9 @@ Each point was unclear or a choice; the safest option was taken. "Owner" marks w
 - "200+" is the real number from the API everywhere. Without an answer from the API there is no number.
 - **Refunds.** Places that promised an automatic refund, or one within 5 working days, now say that our team checks and sends the full amount back. No button promises a refund, because the API has none for customers.
 - "No account required" and "No mobile app" are gone: an account is needed, and the apps are coming.
-- The answer "Why is Sinai Taxi cheaper than carrier roaming?" stays as it is today (owner: the existing claims stay). The design had a neutral one. The comparison table keeps today's figures (80% and 60% less) with their October 2025 source. The design marks them [SOURCE NEEDED]. **Owner: confirm or remove.**
-- "60s", "99.9%", "Refund: Yes" and "QR code can be re-issued: Yes" are kept as existing claims. **Owner: confirm.**
+- **Claims nobody can prove are gone** (owner's decision, 24 December 2026): "60 seconds", "about a minute", "80% less", "60% less", "99.9% uptime", ratings. In their place: the real number of destinations, one QR code, support 24/7. The list is `scripts/claims.ts`; `npm test` and `npm run check:seo` fail when one comes back.
+- By the same rule, though not named by the owner: "Why is Sinai Taxi cheaper than carrier roaming?" (with "600+ carriers" and "pass most of the saving on") became the design's neutral "How is this different from carrier roaming?"; on the plans "Most popular" became "Longest" and "Best value" became "Lowest price", which is what the code really picks; "Three taps" became "Three steps"; "1 to 2 seconds" and "a few minutes after landing" went.
+- Kept, as on the live site: "Instant activation", "Refund if it doesn’t work: Yes" and "QR code can be re-issued: Yes" in the comparison, the heading "Popular destinations" (a fixed list), and "usually takes a few seconds" on a paid order. **Owner: confirm.**
 - "Trusted by 10,000+" from the design is not used: nothing shows it is true.
 - The legal texts are the old ones except for the refund promises above, the WhatsApp number (+44 1748 220006) and the privacy page's subtitle, which said no account is made. The texts themselves still say no account is needed (privacy §1, terms §1) and speak of re-issuing. **Owner: approve new texts and their dates.** Our changes did not get a new date.
 
@@ -39,7 +40,8 @@ Each point was unclear or a choice; the safest option was taken. "Owner" marks w
 - `/reset-password`, orders, top-ups, account and admin are `noindex` and never kept by a cache. Orders, top-ups and the password page also send no referrer, because their address holds a key.
 - An API that does not answer gives an error (500) for a country page and the site map. Before: "not found" and a short site map, which would make search engines drop pages.
 - The site map gives a date only where we know it. The API gives none for countries.
-- With no new settings the live address is open to search engines, as today. A Vercel preview, another `SITE_URL` or `SITE_INDEXING=off` closes a copy.
+- With no new settings the live address is open to search engines, as today. Anything on Vercel that is not its production, another `SITE_URL` or `SITE_INDEXING=off` closes a copy: `robots.txt` refuses everyone, the site map is empty, every page says `noindex` and so does the header of every answer (`isOpen` in `src/site/live-address.ts`).
+- Without `VERCEL_ENV` the site stays open. Vercel can hide that name from a project; closing then would take the live site out of Google.
 - `/api/revalidate` only tells IndexNow. Prices are never older than 30 seconds.
 - On an unknown address the server answers 404 and the words are drawn by JavaScript; that is how Next.js handles it. Without JavaScript that one page is empty.
 
