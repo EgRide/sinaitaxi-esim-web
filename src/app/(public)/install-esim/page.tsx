@@ -25,7 +25,7 @@ const INSTALL_FAQ = [
   },
   {
     question: 'How long does activation take?',
-    answer: 'Installation itself takes about 60 seconds. Activation on the foreign network happens automatically when you switch on the line at your destination — usually within 1–3 minutes of landing and turning off airplane mode.',
+    answer: 'You install it by scanning one QR code. Activation on the foreign network happens automatically when you switch on the line at your destination — usually within 1–3 minutes of landing and turning off airplane mode.',
   },
   {
     question: 'I scanned the QR code but nothing happens',
@@ -53,7 +53,7 @@ export default function InstallEsimPage() {
       <PageHero
         eyebrow="eSIM setup guide"
         title="How to install your eSIM."
-        subtitle="Sixty seconds, one QR code, two ways to do it. This is the universal guide — your specific receipt page also shows model-specific instructions pulled directly from the carrier."
+        subtitle="One QR code, two ways to do it. This is the universal guide — your specific receipt page also shows model-specific instructions pulled directly from the carrier."
       />
 
       {/* Quick chips */}
@@ -191,7 +191,7 @@ export default function InstallEsimPage() {
             n={1}
             icon={<Wifi className="h-5 w-5" />}
             title="Turn airplane mode on, then off"
-            body="Forces the phone to scan for the local network — picks up the travel eSIM&apos;s carrier in 30–60 seconds."
+            body="Forces the phone to scan for the local network, so it picks up the travel eSIM&apos;s carrier."
           />
           <Step
             n={2}

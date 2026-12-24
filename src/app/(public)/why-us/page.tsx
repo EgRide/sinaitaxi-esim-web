@@ -34,7 +34,7 @@ export default function WhyUsPage() {
           <Card
             icon={<Zap className="h-5 w-5" />}
             title="Instant activation"
-            body="Buy, scan, connect — usually inside 60 seconds. We don't queue your order in a batch system or wait for human approval. The Stripe webhook fires, our backend places the order with the network partner, and the QR appears on your receipt within seconds."
+            body="Buy, scan, connect. We don't queue your order in a batch system or wait for human approval. The Stripe webhook fires, our backend places the order with the network partner, and the QR appears on your receipt within seconds."
           />
           <Card
             icon={<Globe2 className="h-5 w-5" />}
@@ -102,7 +102,6 @@ export default function WhyUsPage() {
               </thead>
               <tbody className="divide-y divide-ink-100">
                 <CompareRow label="Setup before flying"        a="yes" b="yes" c="no" />
-                <CompareRow label="Cost vs home network"       a="80% less" b="full price" c="60% less" />
                 <CompareRow label="No SIM swap or eject pin"   a="yes" b="yes" c="no" />
                 <CompareRow label="Keep your home number"      a="yes" b="yes" c="partial" />
                 <CompareRow label="Pay in EUR (no FX surprise)" a="yes" b="depends" c="no" />

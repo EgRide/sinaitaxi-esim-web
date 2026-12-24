@@ -8,7 +8,7 @@ import { PageHero } from '@/components/PageHero';
 import { JsonLd, schemas } from '@/components/JsonLd';
 
 export const metadata: Metadata = {
-  title: 'How it works · From booking to connected in 60 seconds',
+  title: 'How it works · From booking to connected',
   description:
     'Pick a country, choose a plan, pay with Stripe, scan one QR code — your phone connects to a local network the moment you land. No SIM swap, no roaming charges.',
   alternates: { canonical: '/how-it-works' },
@@ -52,7 +52,7 @@ export default function HowItWorksPage() {
         { name: 'How it works', url: 'https://esim.sinaitaxi.com/how-it-works' },
       ])} />
       <PageHero
-        eyebrow="60 seconds, four taps"
+        eyebrow="One QR code, four steps"
         title="Travel data, the way it should be."
         subtitle="No more queuing at airport SIM kiosks. No more €60 roaming bills. Buy a Sinai Taxi eSIM at home, install it before you board, and the second your plane lands your phone is already online."
       />
@@ -81,7 +81,7 @@ export default function HowItWorksPage() {
         <div className="text-center mb-12">
           <span className="chip mb-4">The process</span>
           <h2 className="text-4xl font-extrabold tracking-tightest">
-            Four steps. About a minute total.
+            Four steps, one QR code.
           </h2>
           <p className="mt-4 text-lg text-ink-600 max-w-2xl mx-auto">
             We've stripped everything that doesn't matter. Search,

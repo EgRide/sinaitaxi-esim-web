@@ -55,7 +55,7 @@ export const Hero: React.FC<Props> = ({ countries }) => (
           transition={{ duration: 0.4 }}
           className="inline-flex items-center gap-2 rounded-full bg-white/10 border border-white/15 backdrop-blur px-3 py-1.5 text-xs font-medium text-white/85">
           <Sparkles className="h-3.5 w-3.5 text-accent-400" />
-          {countries.length}+ destinations · Travel-ready in 60 seconds
+          {countries.length}+ destinations · Support 24/7
         </motion.div>
 
         <motion.h1
@@ -75,7 +75,7 @@ export const Hero: React.FC<Props> = ({ countries }) => (
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.12 }}
           className="mt-6 max-w-xl text-lg text-white/75 leading-relaxed">
-          Buy an eSIM for any country in 60 seconds. Scan one QR code, land
+          Buy an eSIM for your trip online. Scan one QR code, land
           connected. No SIM swap, no roaming charges, no surprises.
         </motion.p>
 

@@ -11,7 +11,7 @@ export const metadata: Metadata = {
     template: '%s · Sinai Taxi eSIM',
   },
   description:
-    'Buy an eSIM for any country in 60 seconds. Instant activation, no SIM swap, no roaming charges. 200+ destinations worldwide, pay in EUR.',
+    'Buy an eSIM for your trip online. Instant activation, no SIM swap, no roaming charges. 200+ destinations worldwide, pay in EUR.',
   keywords: [
     'eSIM',
     'travel data',

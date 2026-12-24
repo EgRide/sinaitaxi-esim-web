@@ -22,8 +22,8 @@ export const Stats: React.FC<Props> = ({ countryCount }) => (
     />
     <div className="relative mx-auto max-w-6xl px-6 py-20 grid sm:grid-cols-3 gap-10 text-white">
       <Counter target={countryCount} suffix="+" label="Destinations supported" />
-      <Counter target={60} suffix="s"   label="Average activation time" />
-      <Counter target={99.9} decimals={1} suffix="%" label="Network uptime" />
+      <Counter target={1} label="QR code to scan" />
+      <Counter target={24} suffix="/7" label="Support" />
     </div>
   </section>
 );

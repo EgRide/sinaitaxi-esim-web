@@ -64,7 +64,7 @@ export const schemas = {
     url: SITE,
     name: 'Sinai Taxi eSIM',
     description:
-      'Buy an eSIM for any country in 60 seconds. 200+ destinations, EUR pricing, instant activation.',
+      'Buy an eSIM for your trip online. 200+ destinations, EUR pricing, instant activation.',
     inLanguage: 'en',
     publisher: { '@id': ORG_ID },
     potentialAction: {
