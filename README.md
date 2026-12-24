@@ -45,7 +45,7 @@ cd ../sinaitaxi-esim-api && npm run dev
 
 ## Checks
 
-All of them use a fake eSIM service on this computer (`scripts/fake/esim.ts`). Nothing reaches the live API, the supplier or Stripe. The build for them refuses to run next to a real `.env` file.
+All of them use a fake eSIM service on this computer (`scripts/fake/esim.ts`). Nothing reaches the live API, the supplier or Stripe. They refuse to run next to a real `.env` file.
 
 ```bash
 npm run check         # everything below, in order

@@ -40,7 +40,7 @@ export const HOW_FAQ: Qa[] = [
   { q: "What happens if I don’t use all my data?", a: "Data doesn’t roll over after the validity window ends. Pick a plan that matches your trip length and usage. 5 to 10 GB is usually plenty for a one-week trip with maps, social media and the occasional video call." },
   { q: "Can I top up if I run out?", a: "Yes. Open your order, scroll to Top up this eSIM, pick a refill plan, and pay. The top-up adds fresh data to the same eSIM, with no reinstall needed." },
   { q: "Do I need to remove the eSIM when I get home?", a: "No. Just switch it off in Settings; it stays installed silently. Next time you travel to the same country you can reuse it if validity hasn’t expired, or top it up. Most modern phones can hold 8 or more eSIM profiles." },
-  { q: "How is this different from carrier roaming?", a: "Your home carrier sets its own price for using a foreign network. We buy wholesale data through Airalo and sell it at one price, shown before you pay." },
+  { q: "Why is Sinai Taxi cheaper than carrier roaming?", a: "Roaming bundles are profit centres for your home carrier: you’re paying retail for the carrier’s relationship with the foreign network. We buy the same wholesale data Airalo negotiates directly with 600+ carriers worldwide and pass most of the saving on." },
   { q: "Is my payment safe?", a: "Yes. We use Stripe to process every payment. Sinai Taxi never sees or stores your card number; only Stripe does." },
 ];
 

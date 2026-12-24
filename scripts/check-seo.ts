@@ -24,6 +24,9 @@ const compare = (old: Record<string, Said>, now: Record<string, Said>, count: nu
     const n = now[key]!; const path = key.replace(/^(customer|admin) /, ''); const say = (is: boolean, what: string, a: unknown, b: unknown) => { if (JSON.stringify(a) !== JSON.stringify(b)) changed.push(`${key}: ${what}: ${JSON.stringify(a)} → ${JSON.stringify(b)}`); ok(is, `${key}: ${what} changed by accident: ${JSON.stringify(a)} → ${JSON.stringify(b)}`); };
     /* Meant: the home page's sharing picture dropped the connection before. */
     say(n.status === o.status || (path === '/opengraph-image' && o.status === 0 && n.status === 200), 'answer', o.status, n.status); say(n.to === o.to, 'redirect', o.to, n.to);
+    if (JSON.stringify(o.h1) !== JSON.stringify(n.h1)) changed.push(`${key}: H1 (new design): ${JSON.stringify(o.h1)} → ${JSON.stringify(n.h1)}`);
+    const more = n.ld.filter((t) => !o.ld.includes(t)); const less = o.ld.filter((t) => !n.ld.includes(t)); if (more.length || less.length) changed.push(`${key}: structured data: added ${more.join(', ') || 'nothing'}, removed ${less.join(', ') || 'nothing'}`);
+    if (o.status === 200 && o.title !== n.title && PRIVATE.test(path)) changed.push(`${key}: title (private page): ${JSON.stringify(o.title)} → ${JSON.stringify(n.title)}`);
     if (!o.title || o.status !== 200) continue;
     const open = (s: Said) => !/noindex/.test(`${s.robots} ${s.header}`);
     /* Meant: private pages and the one-time password page were open to search engines before. */
@@ -55,6 +58,7 @@ const main = async () => {
     const nowFiles = await filesOf(real.site); const map = nowFiles['/sitemap.xml']!; const urls = locs(map); const count = urls.filter((u) => u.includes('/destinations/')).length;
     const changed = compare(before.pages, await readAll(real.site), count);
     const lost = locs(before.files['/sitemap.xml']!).filter((u) => !urls.includes(u)); ok(!lost.length, `sitemap.xml lost ${lost}`);
+    const readers = (t: string) => [...t.matchAll(/User-Agent: (.*)/g)].map((m) => m[1]!); const was = readers(before.files['/robots.txt']!); const is = readers(nowFiles['/robots.txt']!); ok(was.every((r) => is.includes(r)), 'robots.txt: no reader lost'); changed.push(`/robots.txt: named readers ${was.length - 1} → ${is.length - 1}; /api/public/ and /api/mcp are open`, '/sitemap.xml: the same addresses; when the service is down: an error (500), before a short list', '/destinations/xx: when the service is down: an error (500), before “not found” (404)');
     if (process.argv.includes('--list')) console.log(changed.join('\n'));
 
     // robots.txt

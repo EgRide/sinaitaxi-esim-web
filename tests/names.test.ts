@@ -25,5 +25,7 @@ test('the example settings hold names only', () => { for (const line of readFile
 test('payment, order and sign-in code is the same as before the new look', () => {
   /* 42fc06d is the last version before it. New files stand beside these, they do not change them. */
   const changed = execFileSync('git', ['diff', '--name-only', '42fc06d', '--', 'src/lib', 'src/data', 'src/app/api/session', 'src/middleware.ts'], { cwd: root, encoding: 'utf8' }).split('\n').filter(Boolean);
-  assert.deepEqual(changed.filter((f) => !/(customer-switch|topup-actions)\.ts$/.test(f)), []);
+  /* admin-actions.ts: only the path of the cookie that “Sign out” deletes. */
+  assert.deepEqual(changed.filter((f) => !/(customer-switch|topup-actions|admin-actions)\.ts$/.test(f)), []);
+  const lines = execFileSync('git', ['diff', '-U0', '42fc06d', '--', 'src/lib/admin-actions.ts'], { cwd: root, encoding: 'utf8' }).split('\n').filter((l) => /^[-+](?![-+])/.test(l) && !/\/\*/.test(l)); assert.deepEqual(lines, ['-  cookieStore.delete(ADMIN_COOKIE);', "+  cookieStore.delete({ name: ADMIN_COOKIE, path: '/admin' });"]);
 });

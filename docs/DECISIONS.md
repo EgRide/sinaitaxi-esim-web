@@ -5,14 +5,15 @@ Each point was unclear or a choice; the safest option was taken. "Owner" marks w
 ## Same as before
 
 - Payment, order, polling, sign-in and admin code (`src/lib`, `src/data`, `src/app/api/session`) is untouched. `tests/names.test.ts` compares it with the last version before the new look (42fc06d). Two small files stand beside it: `customer-switch.ts` and `topup-actions.ts`.
+- **One line of it did change: admin "Sign out" did not sign out.** It deleted the cookie for `/` while the session is kept for `/admin`, so the session stayed valid in the browser for up to 8 hours. The live site still has this until it is replaced or fixed.
 - Every address, redirect and status is the same. `npm run check:seo -- --list` prints every difference from the old site; `tests/before.json` holds the old answers.
-- The admin pages keep their own look (`src/app/admin.css`). They had no new design.
+- The admin pages keep their own look (`src/app/admin.css`) and functions. They had no new design. They show the right logo now, and some spacing moved by a few pixels.
 
 ## Checkout
 
 - **Paying takes the place of the plans on the same address**, with "Change plan" and the focus on the heading. Going back keeps the same one-time key, so no second order is made.
 - **The receipt's key now goes along after paying.** Before, a customer was sent to their receipt without it.
-- **Paused sales** have no question of their own in the API; its refusal of a purchase is recognised by its words (`src/buy/errors.ts`). Better: an answer such as `GET /v1/status`.
+- **Paused sales** have no question of their own in the API; its refusal of a purchase is recognised by its words (`src/buy/errors.ts`), "sales are unavailable" or "sales are paused", as written in its `airalo.ts` and `airaloErrors.ts`. Better: an answer such as `GET /v1/status`.
 - **Topping up from My eSIMs, signed in, was refused by the API** (no key in the link, and the browser cannot read the session). `topupCheckoutAction` adds the session on the server.
 - The cheapest top-up is chosen first.
 - After a top-up payment the page first says "Confirming your payment…" and not "Your payment went through", until the API says so.
@@ -25,7 +26,7 @@ Each point was unclear or a choice; the safest option was taken. "Owner" marks w
 - "200+" is the real number from the API everywhere. Without an answer from the API there is no number.
 - **Refunds.** Places that promised an automatic refund, or one within 5 working days, now say that our team checks and sends the full amount back. No button promises a refund, because the API has none for customers.
 - "No account required" and "No mobile app" are gone: an account is needed, and the apps are coming.
-- The answer "cheaper than roaming" became the design's neutral wording. The comparison table keeps today's figures (80% and 60% less) with their October 2025 source. The design marks them [SOURCE NEEDED]. **Owner: confirm or remove.**
+- The answer "Why is Sinai Taxi cheaper than carrier roaming?" stays as it is today (owner: the existing claims stay). The design had a neutral one. The comparison table keeps today's figures (80% and 60% less) with their October 2025 source. The design marks them [SOURCE NEEDED]. **Owner: confirm or remove.**
 - "60s", "99.9%", "Refund: Yes" and "QR code can be re-issued: Yes" are kept as existing claims. **Owner: confirm.**
 - "Trusted by 10,000+" from the design is not used: nothing shows it is true.
 - The legal texts are the old ones except for the refund promises above, the WhatsApp number (+44 1748 220006) and the privacy page's subtitle, which said no account is made. The texts themselves still say no account is needed (privacy §1, terms §1) and speak of re-issuing. **Owner: approve new texts and their dates.** Our changes did not get a new date.
@@ -45,10 +46,13 @@ Each point was unclear or a choice; the safest option was taken. "Owner" marks w
 ## Look
 
 - Logo and browser icon are the mobile apps' (PLAN.md), not the drawing's word mark and SIM chip.
+- A wrong answer in a form is told in one line above its button, not on the field as drawn: the sign-in code gives one sentence and no field.
 - Two-letter country chips take the place of flag pictures, as drawn.
 - The drawing's "EN, EUR" button is not there: there is one language and one currency. The menu says "Prices in EUR".
 - The install page shows a SIM card with a QR icon, not a made-up QR code someone could scan.
 - An order for a regional plan says "40 countries", not the country it was bought for: `GET /v1/orders/:id` does not say which. `My eSIMs` does know it.
+- The profile still says "Country ID 77", as today: the sign-in service sends a number and no name.
+- The "Need a ride too?" bar was built but switched off on the live site because it covered the header. It now stands inside the page, so it is back.
 - The top-up page shows the plan that was bought, not what is left of it (the drawing has "1.8 GB left").
 - No `loading.tsx` above a page that can answer 404 or redirect: Next.js would then answer 200. Waiting shows on the link that was clicked.
 - Search puts a country's own two letters and names that begin with the words first. Before, "eg" and Enter opened Bosnia & Herzegovina.

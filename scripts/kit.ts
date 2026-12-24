@@ -13,12 +13,13 @@ const clean = (more: Record<string, string>) => ({ PATH: process.env.PATH, HOME:
 const stamp = join(root, DIST, 'made-for');
 /** Not `spawnSync`: the fake service lives in this same process and must be able to answer while the build runs. */
 export const build = async (more: Record<string, string> = {}) => {
-  for (const f of ['.env', '.env.local', '.env.production', '.env.production.local']) if (existsSync(join(root, f))) { console.error(`${f} is in this folder. The checks do not run next to real settings.`); process.exit(1); }
+  noSettings();
   const p = spawn(process.execPath, [join(root, 'node_modules/next/dist/bin/next'), 'build'], { cwd: root, env: clean({ NODE_ENV: 'production', ...more }), stdio: 'inherit' });
   const status = await new Promise<number>((r) => p.on('exit', (c) => r(c ?? 1))); if (status) process.exit(status); writeFileSync(stamp, FAKE_BASE);
 };
 /** ⚠️ The service's address is fixed when the site is built. A build made for another address is refused here: a check must never reach the real one. */
-export const mustBeFake = () => { if (!existsSync(stamp) || readFileSync(stamp, 'utf8') !== FAKE_BASE) { console.error('Run `npm run check:build` first: the checks use a build made for the fake service.'); process.exit(1); } };
+const noSettings = () => { for (const f of ['.env', '.env.local', '.env.production', '.env.production.local']) if (existsSync(join(root, f))) { console.error(`${f} is in this folder. The checks do not run next to real settings.`); process.exit(1); } };
+export const mustBeFake = () => { noSettings(); if (!existsSync(stamp) || readFileSync(stamp, 'utf8') !== FAKE_BASE) { console.error('Run `npm run check:build` first: the checks use a build made for the fake service.'); process.exit(1); } };
 export const free = () => new Promise<number>((r) => { const s = createServer().listen(0, '127.0.0.1', () => { const p = (s.address() as { port: number }).port; s.close(() => r(p)); }); });
 export const run = async (more: Record<string, string> = {}, dir = root) => {
   const port = await free(); const site = `http://127.0.0.1:${port}`;

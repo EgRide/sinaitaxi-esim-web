@@ -50,6 +50,7 @@ export const loginAction = async (
 
 export const logoutAction = async (): Promise<void> => {
   const cookieStore = await cookies();
-  cookieStore.delete(ADMIN_COOKIE);
+  /* ⚠️ The same path it was set with. Without it the browser keeps the session and “Sign out” signs nobody out. */
+  cookieStore.delete({ name: ADMIN_COOKIE, path: '/admin' });
   redirect('/admin/login');
 };
