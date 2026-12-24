@@ -6,7 +6,8 @@ import { Icon, IconBtn, Notice } from './kit';
 /** The browser's own dialog: focus stays inside, Escape closes, the page behind is still. `side` = a panel from the right (full screen on a phone). */
 export const Dialog = ({ open, onClose, title, sub, children, foot, width = 520, side, busy }: { open: boolean; onClose: () => void; title: ReactNode; sub?: ReactNode; children?: ReactNode; foot?: ReactNode; width?: number; side?: boolean; busy?: boolean }) => {
   const ref = useRef<HTMLDialogElement>(null); const id = useId();
-  useEffect(() => { const d = ref.current; if (!d) return; if (open && !d.open) d.showModal(); if (!open && d.open) d.close(); }, [open]);
+  /* The window is taken out of the page when it closes, so the browser cannot give the focus back by itself. */
+  useEffect(() => { const d = ref.current; if (!open || !d) return; const from = document.activeElement; if (!d.open) d.showModal(); return () => { if (from instanceof HTMLElement && from.isConnected) from.focus(); }; }, [open]);
   if (!open) return null;
   return (
     <dialog ref={ref} aria-labelledby={id} onCancel={(e) => { e.preventDefault(); if (!busy) onClose(); }} onClick={(e) => { if (e.target === e.currentTarget && !busy) onClose(); }}

@@ -4,9 +4,8 @@ Customer-facing eSIM marketplace + team dashboard at **esim.sinaitaxi.com**. Tal
 
 ## Stack
 - Next.js 15 (App Router, Server Components, React 19)
-- Tailwind CSS + Geist font
+- Tailwind CSS 4 (`src/app/site.css` for the site, `src/app/admin.css` for the admin) with the shared Sinai Taxi look in `src/ui`
 - Stripe Elements / PaymentElement
-- React Query for client state on the receipt + admin pages
 
 ## Local development
 
@@ -33,11 +32,30 @@ cd ../sinaitaxi-esim-api && npm run dev
 | `/topups/[id]`           | Top-up receipt                                     |
 | `/how-it-works`          | Marketing — install steps + FAQ                    |
 | `/why-us`                | Marketing — comparison table + diff'rs             |
-| `/privacy`, `/terms`     | Legal (GDPR-aware templates — get reviewed)        |
+| `/install-esim`          | Install guide for iPhone and Android               |
+| `/privacy`, `/terms`, `/refund-policy` | Legal, texts in `src/legal`          |
+| `/login`, `/forgot-password`, `/reset-password` | Customer sign-in                |
+| `/account`, `/account/esims`, `/account/settings` | Customer account              |
+| `/robots.txt`, `/sitemap.xml`, `/llms.txt`, `/llms-full.txt`, any page + `.md` | For search engines and AI readers |
+| `/api/public/info`, `/api/public/esim/destinations`, `/api/public/esim/plans?country=EG`, `/api/mcp` | Public, read only |
 | `/admin/login`           | SSO against sinaitaxi PHP admin                    |
 | `/admin`                 | Team dashboard — orders, revenue, commission       |
 | `/admin/orders`          | Full orders table                                  |
 | `/admin/settings`        | Commission % + minimum floor settings              |
+
+## Checks
+
+All of them use a fake eSIM service on this computer (`scripts/fake/esim.ts`). Nothing reaches the live API, the supplier or Stripe. The build for them refuses to run next to a real `.env` file.
+
+```bash
+npm run check         # everything below, in order
+npm run check:build   # a build of its own in .next-check
+npm run check:seo     # being found, and every address compared with the old site (-- --list prints the differences)
+npm run check:flows   # buying, topping up, signing in, keyboard and sizes, in a headless Chrome
+npm run fake          # only the fake service, for looking around with `npm run dev`
+```
+
+Choices and open points: [docs/DECISIONS.md](docs/DECISIONS.md). All settings, by name: `.env.local.example`.
 
 ## Deploying to Vercel
 
