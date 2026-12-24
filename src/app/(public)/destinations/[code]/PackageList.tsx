@@ -1,7 +1,7 @@
 'use client';
 // A country's plans in two groups. Unlimited is shown first when there are any; Standard is cheapest first.
 import clsx from 'clsx';
-import { useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { isPaused } from '@/buy/errors';
 import type { CustomerPackage } from '@/lib/api';
 import { fmtPrice } from '@/lib/price';
@@ -54,6 +54,10 @@ export const PackageList: React.FC<Props> = ({ packages, country, user, loginNex
   /* The service has no "are sales open" question; its refusal of a purchase is what tells us. */
   const [paused, setPaused] = useState<string | null>(null);
 
+  /* The opened plan closes when sales are paused; the reason must be in sight, not above the screen. */
+  const why = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (paused) why.current?.scrollIntoView({ block: 'center' }); }, [paused]);
+
   const list = tab === 'unlimited' ? unlimited : standard;
 
   const filtered = useMemo(() => {
@@ -83,7 +87,7 @@ export const PackageList: React.FC<Props> = ({ packages, country, user, loginNex
   return <>{top}<Wrap className="flex flex-col gap-18 py-40 ph:py-28">
     <div className="flex items-end justify-between gap-20 ph:flex-col ph:items-stretch"><div className="flex flex-col gap-6"><h2 className="f-32 ph:!text-[28px]">{tab === 'unlimited' ? 'Travel without limits' : 'Standard plans'}</h2><P className="max-w-600 t-15">{tab === 'unlimited' ? 'One price, unlimited data. Best for streaming, hotspot and heavy navigation, with no worry about running out mid-trip.' : 'Fixed-data plans for travellers who just need the basics. Pick the GB tier that fits your trip.'}</P></div>
       <div role="group" aria-label="Kind of plan" className="flex w-360 flex-none gap-4 rounded-full bg-surface p-4 shadow-sm ph:w-full">{([['unlimited', 'crown', 'Unlimited', unlimited.length], ['standard', 'card-sim', 'Standard', standard.length]] as Array<[Tab, IconName, string, number]>).map(([k, i, n, c]) => <button key={k} type="button" aria-pressed={tab === k} onClick={() => pick(k)} className={clsx('flex min-h-48 flex-1 items-center justify-center gap-8 rounded-full px-14 t-15 font-semibold whitespace-nowrap', tab === k ? 'bg-primary text-onp' : 'hover:bg-psoft')}><Icon name={i} size={17} />{n}<span className="t-13 font-bold">{c}</span></button>)}</div></div>
-    {paused && <Notice live tone="warn" icon="circle-pause" title="eSIM sales are paused" action={<><Btn kind="white" onClick={() => setPaused(null)}>Check again</Btn><Btn kind="white" href={HELP} target="_blank">Contact support</Btn></>}>{paused} You can still look at every plan and price.</Notice>}
+    {paused && <div ref={why}><Notice live tone="warn" icon="circle-pause" title="eSIM sales are paused" action={<><Btn kind="white" onClick={() => setPaused(null)}>Check again</Btn><Btn kind="white" href={HELP} target="_blank">Contact support</Btn></>}>{paused} You can still look at every plan and price.</Notice></div>}
     <div className="flex items-center justify-between gap-12 ph:flex-col ph:items-stretch"><div role="group" aria-label="Duration" className="flex flex-wrap gap-8">{DURATION_BUCKETS.map(b => <button key={b.id} type="button" aria-pressed={bucket === b.id} onClick={() => { setBucket(b.id); setExpanded(null); }} className={clsx('min-h-44 rounded-full px-16 t-14 font-semibold', bucket === b.id ? 'bg-primary text-onp' : 'border border-line bg-surface hover:border-ctrl')}>{b.label}</button>)}</div><span role="status" className="t-14 font-semibold text-muted">{filtered.length} plan{filtered.length === 1 ? '' : 's'}</span></div>
     {filtered.length === 0 ? <Empty icon="calendar-x" title={bucket === 'any' ? `No ${tab === 'unlimited' ? 'Unlimited' : 'Standard'} plans for ${country}` : `No ${tab === 'unlimited' ? 'Unlimited' : 'Standard'} plans match this duration`} action={bucket === 'any' ? <Btn kind="soft" onClick={() => pick(tab === 'unlimited' ? 'standard' : 'unlimited')}>{tab === 'unlimited' ? 'See Standard plans' : 'See Unlimited plans'}</Btn> : <Btn kind="soft" onClick={() => setBucket('any')}>Show any duration</Btn>}>{bucket === 'any' ? 'Try the other kind of plan.' : 'Try another filter.'}</Empty> : null}
     <ul className="flex flex-col gap-14">{filtered.map(pkg => { const open = expanded === pkg.id && !paused; const id = `buy-${pkg.id}`; return (

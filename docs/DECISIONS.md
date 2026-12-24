@@ -51,6 +51,7 @@ Each point was unclear or a choice; the safest option was taken. "Owner" marks w
 - An order for a regional plan says "40 countries", not the country it was bought for: `GET /v1/orders/:id` does not say which. `My eSIMs` does know it.
 - The top-up page shows the plan that was bought, not what is left of it (the drawing has "1.8 GB left").
 - No `loading.tsx` above a page that can answer 404 or redirect: Next.js would then answer 200. Waiting shows on the link that was clicked.
+- Search puts a country's own two letters and names that begin with the words first. Before, "eg" and Enter opened Bosnia & Herzegovina.
 - After signing in, only a page of this site can follow (`safeNext`). Before, `?next=` could send a customer anywhere.
 
 ## Not built, because the API has nothing for it

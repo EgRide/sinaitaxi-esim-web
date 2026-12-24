@@ -10,7 +10,8 @@ import { Cc } from './parts';
 /** Type a country or its two letters: up to 7 matches; Enter or Browse opens the marked one, or the first. */
 export const SearchBox = ({ countries, initial = '' }: { countries: Country[]; initial?: string }) => {
   const router = useRouter(); const id = useId(); const [q, setQ] = useState(initial); const [open, setOpen] = useState(Boolean(initial)); const [at, setAt] = useState(-1); const [busy, setBusy] = useState(false);
-  const matches = useMemo(() => { const t = q.trim().toLowerCase(); return t ? countries.filter((c) => c.name.toLowerCase().includes(t) || c.code.toLowerCase().startsWith(t)).slice(0, 7) : []; }, [q, countries]);
+  /* The two letters first, then names that begin with the words: Enter opens the first one, and “eg” means Egypt, not Bosnia & Herzegovina. */
+  const matches = useMemo(() => { const t = q.trim().toLowerCase(); const far = (c: Country) => (c.code.toLowerCase() === t ? 0 : c.name.toLowerCase().startsWith(t) ? 1 : 2); return t ? countries.filter((c) => c.name.toLowerCase().includes(t) || c.code.toLowerCase().startsWith(t)).sort((a, b) => far(a) - far(b)).slice(0, 7) : []; }, [q, countries]);
   const go = (c?: Country) => { if (!c) return; setBusy(true); setOpen(false); router.push(`/destinations/${c.code.toLowerCase()}`); };
   const typed = q.trim().length > 0 && open; const none = typed && matches.length === 0 && countries.length > 0;
   return (
