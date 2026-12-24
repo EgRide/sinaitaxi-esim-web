@@ -39,7 +39,7 @@ const packages = (code: string) => {
   if (code.toUpperCase() === 'AT') return std.slice(0, 1);
   const all = [p('unl-30', 'Unlimited', 30, 69, unl), p('unl-15', 'Unlimited', 15, 42.8, unl), p('unl-10', 'Unlimited', 10, 31.1, unl), p('unl-7', 'Unlimited', 7, 24, unl), p('unl-5', 'Unlimited', 5, 18.4, unl), ...std];
   /* As the real service did until 24 Dec 2026: the top-up of a plan stands beside it, alike but for its id. */
-  return [...all, ...all.slice(0, 7).map((x) => ({ ...x, id: `${x.id}-topup` }))];
+  return [...all, ...all.slice(0, 7).map((x) => ({ ...x, id: `${x.id}-topup${x.validity === 10 ? '-20240904122743' : ''}` }))];
 };
 
 const DEVICES = [
@@ -88,7 +88,7 @@ const answer = (method: string, url: URL, body: any, auth: string | null): Out =
   const p = url.pathname; const mine = auth === `Bearer ${TOKEN}`; const t = url.searchParams.get('t');
   const no: Out = [404, { statusCode: 404, message: 'Not found' }];
   let m: RegExpExecArray | null;
-  if (method === 'GET' && p === '/v1/countries') return [200, { data: COUNTRIES }];
+  if (method === 'GET' && p === '/v1/countries') return [200, { data: [...COUNTRIES, /* areas, as the real list has them: they have no plans of their own */ { ...COUNTRIES[0]!, code: 'GB-SCT', name: 'Scotland' }, { ...COUNTRIES[0]!, code: 'USPR', name: 'Puerto Rico' }] }];
   if (method === 'GET' && (m = /^\/v1\/countries\/([^/]+)\/packages$/.exec(p))) { if (!/^[A-Za-z]{2}$/.test(m[1]!)) return [400, { message: 'Not a country code' }]; return [200, { data: packages(m[1]!) }]; }
   if (method === 'GET' && p === '/v1/compatible-devices') return world.devicesDown ? [502, { message: 'down' }] : [200, { data: DEVICES }];
   if (method === 'POST' && p === '/v1/checkout') {
