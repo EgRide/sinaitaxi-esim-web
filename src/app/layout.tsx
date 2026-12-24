@@ -13,7 +13,7 @@ const LINE = 'Travel data worldwide. Instant activation, EUR pricing, no roaming
 export const generateMetadata = (): Metadata => ({
   metadataBase: new URL(settings.site),
   title: { default: TITLE, template: '%s · Sinai Taxi eSIM' },
-  description: 'Buy an eSIM for any country in 60 seconds. Instant activation, no SIM swap, no roaming charges. Pay in EUR.',
+  description: 'Buy an eSIM for your trip online. Instant activation, no SIM swap, no roaming charges. Pay in EUR.',
   keywords: ['eSIM', 'travel data', 'travel eSIM', 'roaming alternative', 'global eSIM', 'data plan', 'international roaming', 'eSIM marketplace'],
   authors: [{ name: 'Sinai Taxi', url: 'https://sinaitaxi.com' }],
   category: 'Travel Technology',
