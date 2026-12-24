@@ -19,3 +19,6 @@ out
 # Vercel build output
 .vercel/
 .vercel
+
+# the checks build here
+/.next-check

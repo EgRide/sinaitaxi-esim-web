@@ -1,0 +1,815 @@
+{
+ "pages": {
+  "/": {
+   "status": 200,
+   "to": null,
+   "title": "Sinai Taxi eSIM — Travel data without roaming fees",
+   "description": "Buy an eSIM for any country in 60 seconds. Instant activation, no SIM swap, no roaming charges. 200+ destinations worldwide, pay in EUR.",
+   "canonical": "https://esim.sinaitaxi.com",
+   "robots": "index, follow",
+   "header": null,
+   "ogImage": true,
+   "h1": [
+    "Travel data, without the roaming."
+   ],
+   "ld": [
+    "Organization",
+    "WebSite"
+   ]
+  },
+  "/?q=japan": {
+   "status": 200,
+   "to": null,
+   "title": "Sinai Taxi eSIM — Travel data without roaming fees",
+   "description": "Buy an eSIM for any country in 60 seconds. Instant activation, no SIM swap, no roaming charges. 200+ destinations worldwide, pay in EUR.",
+   "canonical": "https://esim.sinaitaxi.com",
+   "robots": "index, follow",
+   "header": null,
+   "ogImage": true,
+   "h1": [
+    "Travel data, without the roaming."
+   ],
+   "ld": [
+    "Organization",
+    "WebSite"
+   ]
+  },
+  "/destinations/eg": {
+   "status": 200,
+   "to": null,
+   "title": "Egypt eSIM — Travel data plans from Sinai Taxi · Sinai Taxi eSIM",
+   "description": "Travel eSIM for Egypt. Instant activation, EUR pricing, no roaming charges. Plans from €5.50. Pick a plan, scan a QR code, land already connected.",
+   "canonical": "https://esim.sinaitaxi.com/destinations/eg",
+   "robots": "index, follow",
+   "header": null,
+   "ogImage": true,
+   "h1": [
+    "Egypt"
+   ],
+   "ld": [
+    "Organization",
+    "WebSite",
+    "Product",
+    "BreadcrumbList"
+   ]
+  },
+  "/destinations/EG": {
+   "status": 200,
+   "to": null,
+   "title": "Egypt eSIM — Travel data plans from Sinai Taxi · Sinai Taxi eSIM",
+   "description": "Travel eSIM for Egypt. Instant activation, EUR pricing, no roaming charges. Plans from €5.50. Pick a plan, scan a QR code, land already connected.",
+   "canonical": "https://esim.sinaitaxi.com/destinations/eg",
+   "robots": "index, follow",
+   "header": null,
+   "ogImage": true,
+   "h1": [
+    "Egypt"
+   ],
+   "ld": [
+    "Organization",
+    "WebSite",
+    "Product",
+    "BreadcrumbList"
+   ]
+  },
+  "/destinations/jp": {
+   "status": 200,
+   "to": null,
+   "title": "Japan eSIM — Travel data plans from Sinai Taxi · Sinai Taxi eSIM",
+   "description": "Travel eSIM for Japan. Instant activation, EUR pricing, no roaming charges. Plans from €5.50. Pick a plan, scan a QR code, land already connected.",
+   "canonical": "https://esim.sinaitaxi.com/destinations/jp",
+   "robots": "index, follow",
+   "header": null,
+   "ogImage": true,
+   "h1": [
+    "Japan"
+   ],
+   "ld": [
+    "Organization",
+    "WebSite",
+    "Product",
+    "BreadcrumbList"
+   ]
+  },
+  "/destinations/at": {
+   "status": 200,
+   "to": null,
+   "title": "Austria eSIM — Travel data plans from Sinai Taxi · Sinai Taxi eSIM",
+   "description": "Travel eSIM for Austria. Instant activation, EUR pricing, no roaming charges. Plans from €5.00. Pick a plan, scan a QR code, land already connected.",
+   "canonical": "https://esim.sinaitaxi.com/destinations/at",
+   "robots": "index, follow",
+   "header": null,
+   "ogImage": true,
+   "h1": [
+    "Austria"
+   ],
+   "ld": [
+    "Organization",
+    "WebSite",
+    "Product",
+    "BreadcrumbList"
+   ]
+  },
+  "/destinations/zz": {
+   "status": 404,
+   "to": null,
+   "title": "Sinai Taxi eSIM — Travel data without roaming fees",
+   "description": "Buy an eSIM for any country in 60 seconds. Instant activation, no SIM swap, no roaming charges. 200+ destinations worldwide, pay in EUR.",
+   "canonical": "https://esim.sinaitaxi.com",
+   "robots": "noindex",
+   "header": null,
+   "ogImage": true,
+   "h1": [],
+   "ld": []
+  },
+  "/destinations/nowhere": {
+   "status": 404,
+   "to": null,
+   "title": "Sinai Taxi eSIM — Travel data without roaming fees",
+   "description": "Buy an eSIM for any country in 60 seconds. Instant activation, no SIM swap, no roaming charges. 200+ destinations worldwide, pay in EUR.",
+   "canonical": "https://esim.sinaitaxi.com",
+   "robots": "noindex",
+   "header": null,
+   "ogImage": true,
+   "h1": [],
+   "ld": []
+  },
+  "/how-it-works": {
+   "status": 200,
+   "to": null,
+   "title": "How it works · From booking to connected in 60 seconds · Sinai Taxi eSIM",
+   "description": "Pick a country, choose a plan, pay with Stripe, scan one QR code — your phone connects to a local network the moment you land. No SIM swap, no roaming charges.",
+   "canonical": "https://esim.sinaitaxi.com/how-it-works",
+   "robots": "index, follow",
+   "header": null,
+   "ogImage": true,
+   "h1": [
+    "Travel data, the way it should be."
+   ],
+   "ld": [
+    "Organization",
+    "WebSite",
+    "FAQPage",
+    "BreadcrumbList"
+   ]
+  },
+  "/why-us": {
+   "status": 200,
+   "to": null,
+   "title": "Why Sinai Taxi eSIM · The travel data layer, built like a product · Sinai Taxi eSIM",
+   "description": "Eight reasons travellers pick Sinai Taxi eSIM over carrier roaming, kiosk SIMs, or older eSIM providers — instant activation, transparent pricing, Stripe-secured payments, and 200+ destinations.",
+   "canonical": "https://esim.sinaitaxi.com",
+   "robots": "index, follow",
+   "header": null,
+   "ogImage": true,
+   "h1": [
+    "The travel data layer, built like a product."
+   ],
+   "ld": [
+    "Organization",
+    "WebSite"
+   ]
+  },
+  "/install-esim": {
+   "status": 200,
+   "to": null,
+   "title": "How to install an eSIM · iPhone & Android step-by-step · Sinai Taxi eSIM",
+   "description": "Complete eSIM installation guide for iPhone and Android. QR code scan, manual entry, and network setup — with troubleshooting for the most common issues travellers hit.",
+   "canonical": "https://esim.sinaitaxi.com/install-esim",
+   "robots": "index, follow",
+   "header": null,
+   "ogImage": true,
+   "h1": [
+    "How to install your eSIM."
+   ],
+   "ld": [
+    "Organization",
+    "WebSite",
+    "FAQPage",
+    "BreadcrumbList"
+   ]
+  },
+  "/privacy": {
+   "status": 200,
+   "to": null,
+   "title": "Privacy policy · Sinai Taxi eSIM · Sinai Taxi eSIM",
+   "description": "How Sinai Taxi eSIM collects, uses, and protects your data. Built around three principles: ask for only what we need, keep it for as little as possible, and never sell it.",
+   "canonical": "https://esim.sinaitaxi.com",
+   "robots": "index, follow",
+   "header": null,
+   "ogImage": true,
+   "h1": [
+    "We ask for only what we need."
+   ],
+   "ld": [
+    "Organization",
+    "WebSite"
+   ]
+  },
+  "/terms": {
+   "status": 200,
+   "to": null,
+   "title": "Terms of service · Sinai Taxi eSIM · Sinai Taxi eSIM",
+   "description": "The legal agreement between you and Sinai Taxi when you buy an eSIM through esim.sinaitaxi.com. Service description, payment terms, refund policy, acceptable use, and governing law.",
+   "canonical": "https://esim.sinaitaxi.com",
+   "robots": "index, follow",
+   "header": null,
+   "ogImage": true,
+   "h1": [
+    "The legal bit, in plain English."
+   ],
+   "ld": [
+    "Organization",
+    "WebSite"
+   ]
+  },
+  "/refund-policy": {
+   "status": 200,
+   "to": null,
+   "title": "Refund policy · Sinai Taxi eSIM · Sinai Taxi eSIM",
+   "description": "When you can get a refund on a Sinai Taxi eSIM, when you cannot, and how to request one. Aligned with Airalo Partner network policy.",
+   "canonical": "https://esim.sinaitaxi.com",
+   "robots": "index, follow",
+   "header": null,
+   "ogImage": true,
+   "h1": [
+    "Refunds — straight answer."
+   ],
+   "ld": [
+    "Organization",
+    "WebSite"
+   ]
+  },
+  "/login": {
+   "status": 200,
+   "to": null,
+   "title": "Sign in or create an account · Sinai Taxi eSIM",
+   "description": "Sign in to your Sinai Taxi account to buy an eSIM and manage your travel data plans.",
+   "canonical": "https://esim.sinaitaxi.com",
+   "robots": "index, follow",
+   "header": null,
+   "ogImage": true,
+   "h1": [
+    "Sinai Taxi eSIM"
+   ],
+   "ld": [
+    "Organization",
+    "WebSite"
+   ]
+  },
+  "/login?mode=signup&next=%2Fdestinations%2Feg": {
+   "status": 200,
+   "to": null,
+   "title": "Sign in or create an account · Sinai Taxi eSIM",
+   "description": "Sign in to your Sinai Taxi account to buy an eSIM and manage your travel data plans.",
+   "canonical": "https://esim.sinaitaxi.com",
+   "robots": "index, follow",
+   "header": null,
+   "ogImage": true,
+   "h1": [
+    "Sinai Taxi eSIM"
+   ],
+   "ld": [
+    "Organization",
+    "WebSite"
+   ]
+  },
+  "/login?email=a%40b.co": {
+   "status": 200,
+   "to": null,
+   "title": "Sign in or create an account · Sinai Taxi eSIM",
+   "description": "Sign in to your Sinai Taxi account to buy an eSIM and manage your travel data plans.",
+   "canonical": "https://esim.sinaitaxi.com",
+   "robots": "index, follow",
+   "header": null,
+   "ogImage": true,
+   "h1": [
+    "Sinai Taxi eSIM"
+   ],
+   "ld": [
+    "Organization",
+    "WebSite"
+   ]
+  },
+  "/forgot-password": {
+   "status": 200,
+   "to": null,
+   "title": "Reset your password · Sinai Taxi eSIM",
+   "description": "Get a link by email to reset your Sinai Taxi account password.",
+   "canonical": "https://esim.sinaitaxi.com",
+   "robots": "index, follow",
+   "header": null,
+   "ogImage": true,
+   "h1": [
+    "Sinai Taxi eSIM"
+   ],
+   "ld": [
+    "Organization",
+    "WebSite"
+   ]
+  },
+  "/reset-password": {
+   "status": 200,
+   "to": null,
+   "title": "Choose a new password · Sinai Taxi eSIM",
+   "description": "Set a new password for your Sinai Taxi account.",
+   "canonical": "https://esim.sinaitaxi.com",
+   "robots": "index, follow",
+   "header": null,
+   "ogImage": true,
+   "h1": [
+    "Sinai Taxi eSIM"
+   ],
+   "ld": [
+    "Organization",
+    "WebSite"
+   ]
+  },
+  "/reset-password?code=abc": {
+   "status": 200,
+   "to": null,
+   "title": "Choose a new password · Sinai Taxi eSIM",
+   "description": "Set a new password for your Sinai Taxi account.",
+   "canonical": "https://esim.sinaitaxi.com",
+   "robots": "index, follow",
+   "header": null,
+   "ogImage": true,
+   "h1": [
+    "Sinai Taxi eSIM"
+   ],
+   "ld": [
+    "Organization",
+    "WebSite"
+   ]
+  },
+  "/account": {
+   "status": 307,
+   "to": "/login?next=/account",
+   "title": "Account · Sinai Taxi eSIM",
+   "description": "Your Sinai Taxi account.",
+   "canonical": "https://esim.sinaitaxi.com",
+   "robots": "index, follow",
+   "header": null,
+   "ogImage": true,
+   "h1": [],
+   "ld": []
+  },
+  "/account/esims": {
+   "status": 307,
+   "to": "/login?next=/account",
+   "title": "My eSIMs · Sinai Taxi eSIM",
+   "description": "Every eSIM and top-up you have purchased.",
+   "canonical": "https://esim.sinaitaxi.com",
+   "robots": "index, follow",
+   "header": null,
+   "ogImage": true,
+   "h1": [],
+   "ld": []
+  },
+  "/account/settings": {
+   "status": 307,
+   "to": "/login?next=/account",
+   "title": "Settings · Sinai Taxi eSIM",
+   "description": "Manage your Sinai Taxi account preferences.",
+   "canonical": "https://esim.sinaitaxi.com",
+   "robots": "index, follow",
+   "header": null,
+   "ogImage": true,
+   "h1": [],
+   "ld": []
+  },
+  "/orders/ord_ready": {
+   "status": 404,
+   "to": null,
+   "title": "Sinai Taxi eSIM — Travel data without roaming fees",
+   "description": "Buy an eSIM for any country in 60 seconds. Instant activation, no SIM swap, no roaming charges. 200+ destinations worldwide, pay in EUR.",
+   "canonical": "https://esim.sinaitaxi.com",
+   "robots": "noindex",
+   "header": null,
+   "ogImage": true,
+   "h1": [],
+   "ld": []
+  },
+  "/orders/ord_ready?t=key-ord_ready": {
+   "status": 200,
+   "to": null,
+   "title": "Sinai Taxi eSIM — Travel data without roaming fees",
+   "description": "Buy an eSIM for any country in 60 seconds. Instant activation, no SIM swap, no roaming charges. 200+ destinations worldwide, pay in EUR.",
+   "canonical": "https://esim.sinaitaxi.com",
+   "robots": "index, follow",
+   "header": null,
+   "ogImage": true,
+   "h1": [
+    "Your eSIM is ready"
+   ],
+   "ld": [
+    "Organization",
+    "WebSite"
+   ]
+  },
+  "/orders/ord_ready/topup?t=key-ord_ready": {
+   "status": 200,
+   "to": null,
+   "title": "Top up your eSIM · Sinai Taxi eSIM",
+   "description": "Buy an eSIM for any country in 60 seconds. Instant activation, no SIM swap, no roaming charges. 200+ destinations worldwide, pay in EUR.",
+   "canonical": "https://esim.sinaitaxi.com",
+   "robots": "index, follow",
+   "header": null,
+   "ogImage": true,
+   "h1": [
+    "Top up your eSIM"
+   ],
+   "ld": [
+    "Organization",
+    "WebSite"
+   ]
+  },
+  "/topups/top_ready?t=key-top_ready": {
+   "status": 200,
+   "to": null,
+   "title": "Top-up receipt · Sinai Taxi eSIM",
+   "description": "Buy an eSIM for any country in 60 seconds. Instant activation, no SIM swap, no roaming charges. 200+ destinations worldwide, pay in EUR.",
+   "canonical": "https://esim.sinaitaxi.com",
+   "robots": "index, follow",
+   "header": null,
+   "ogImage": true,
+   "h1": [
+    "1 GB added"
+   ],
+   "ld": [
+    "Organization",
+    "WebSite"
+   ]
+  },
+  "/admin": {
+   "status": 307,
+   "to": "/admin/login",
+   "title": "Team dashboard · Sinai Taxi eSIM",
+   "description": "Buy an eSIM for any country in 60 seconds. Instant activation, no SIM swap, no roaming charges. 200+ destinations worldwide, pay in EUR.",
+   "canonical": "https://esim.sinaitaxi.com",
+   "robots": "index, follow",
+   "header": null,
+   "ogImage": true,
+   "h1": [],
+   "ld": []
+  },
+  "/admin/login": {
+   "status": 200,
+   "to": null,
+   "title": "Admin · Sign in · Sinai Taxi eSIM",
+   "description": "Buy an eSIM for any country in 60 seconds. Instant activation, no SIM swap, no roaming charges. 200+ destinations worldwide, pay in EUR.",
+   "canonical": "https://esim.sinaitaxi.com",
+   "robots": "index, follow",
+   "header": null,
+   "ogImage": true,
+   "h1": [
+    "Sinai Taxi eSIM"
+   ],
+   "ld": [
+    "Organization",
+    "WebSite"
+   ]
+  },
+  "/admin/orders": {
+   "status": 307,
+   "to": "/admin/login",
+   "title": "Orders · Team",
+   "description": "Buy an eSIM for any country in 60 seconds. Instant activation, no SIM swap, no roaming charges. 200+ destinations worldwide, pay in EUR.",
+   "canonical": "https://esim.sinaitaxi.com",
+   "robots": "index, follow",
+   "header": null,
+   "ogImage": true,
+   "h1": [],
+   "ld": []
+  },
+  "/admin/payments": {
+   "status": 307,
+   "to": "/admin/login",
+   "title": "Payments to check · Team",
+   "description": "Buy an eSIM for any country in 60 seconds. Instant activation, no SIM swap, no roaming charges. 200+ destinations worldwide, pay in EUR.",
+   "canonical": "https://esim.sinaitaxi.com",
+   "robots": "index, follow",
+   "header": null,
+   "ogImage": true,
+   "h1": [],
+   "ld": []
+  },
+  "/admin/settings": {
+   "status": 307,
+   "to": "/admin/login",
+   "title": "Pricing · Team",
+   "description": "Buy an eSIM for any country in 60 seconds. Instant activation, no SIM swap, no roaming charges. 200+ destinations worldwide, pay in EUR.",
+   "canonical": "https://esim.sinaitaxi.com",
+   "robots": "index, follow",
+   "header": null,
+   "ogImage": true,
+   "h1": [],
+   "ld": []
+  },
+  "/api/session/v1/orders/ord_ready": {
+   "status": 401,
+   "to": null,
+   "title": "",
+   "description": null,
+   "canonical": null,
+   "robots": null,
+   "header": null,
+   "ogImage": false,
+   "h1": [],
+   "ld": []
+  },
+  "/api/session/v1/checkout": {
+   "status": 404,
+   "to": null,
+   "title": "",
+   "description": null,
+   "canonical": null,
+   "robots": null,
+   "header": null,
+   "ogImage": false,
+   "h1": [],
+   "ld": []
+  },
+  "/robots.txt": {
+   "status": 200,
+   "to": null,
+   "title": "",
+   "description": null,
+   "canonical": null,
+   "robots": null,
+   "header": null,
+   "ogImage": false,
+   "h1": [],
+   "ld": []
+  },
+  "/sitemap.xml": {
+   "status": 200,
+   "to": null,
+   "title": "",
+   "description": null,
+   "canonical": null,
+   "robots": null,
+   "header": null,
+   "ogImage": false,
+   "h1": [],
+   "ld": []
+  },
+  "/llms.txt": {
+   "status": 200,
+   "to": null,
+   "title": "",
+   "description": null,
+   "canonical": null,
+   "robots": null,
+   "header": null,
+   "ogImage": false,
+   "h1": [],
+   "ld": []
+  },
+  "/opengraph-image": {
+   "status": 0,
+   "to": null,
+   "title": "",
+   "description": null,
+   "canonical": null,
+   "robots": null,
+   "header": null,
+   "ogImage": false,
+   "h1": [],
+   "ld": []
+  },
+  "/nothing-here": {
+   "status": 404,
+   "to": null,
+   "title": "404: This page could not be found.",
+   "description": "Buy an eSIM for any country in 60 seconds. Instant activation, no SIM swap, no roaming charges. 200+ destinations worldwide, pay in EUR.",
+   "canonical": "https://esim.sinaitaxi.com",
+   "robots": "noindex",
+   "header": null,
+   "ogImage": true,
+   "h1": [
+    "404"
+   ],
+   "ld": [
+    "Organization",
+    "WebSite"
+   ]
+  },
+  "customer /login": {
+   "status": 307,
+   "to": "/account",
+   "title": "Sign in or create an account · Sinai Taxi eSIM",
+   "description": "Sign in to your Sinai Taxi account to buy an eSIM and manage your travel data plans.",
+   "canonical": "https://esim.sinaitaxi.com",
+   "robots": "index, follow",
+   "header": null,
+   "ogImage": true,
+   "h1": [],
+   "ld": []
+  },
+  "customer /account": {
+   "status": 200,
+   "to": null,
+   "title": "Account · Sinai Taxi eSIM",
+   "description": "Your Sinai Taxi account.",
+   "canonical": "https://esim.sinaitaxi.com",
+   "robots": "index, follow",
+   "header": null,
+   "ogImage": true,
+   "h1": [
+    "Sara Khalil"
+   ],
+   "ld": [
+    "Organization",
+    "WebSite"
+   ]
+  },
+  "customer /account/esims": {
+   "status": 200,
+   "to": null,
+   "title": "My eSIMs · Sinai Taxi eSIM",
+   "description": "Every eSIM and top-up you have purchased.",
+   "canonical": "https://esim.sinaitaxi.com",
+   "robots": "index, follow",
+   "header": null,
+   "ogImage": true,
+   "h1": [
+    "Sara Khalil"
+   ],
+   "ld": [
+    "Organization",
+    "WebSite"
+   ]
+  },
+  "customer /account/settings": {
+   "status": 200,
+   "to": null,
+   "title": "Settings · Sinai Taxi eSIM",
+   "description": "Manage your Sinai Taxi account preferences.",
+   "canonical": "https://esim.sinaitaxi.com",
+   "robots": "index, follow",
+   "header": null,
+   "ogImage": true,
+   "h1": [
+    "Sara Khalil"
+   ],
+   "ld": [
+    "Organization",
+    "WebSite"
+   ]
+  },
+  "customer /orders/ord_ready": {
+   "status": 200,
+   "to": null,
+   "title": "Sinai Taxi eSIM — Travel data without roaming fees",
+   "description": "Buy an eSIM for any country in 60 seconds. Instant activation, no SIM swap, no roaming charges. 200+ destinations worldwide, pay in EUR.",
+   "canonical": "https://esim.sinaitaxi.com",
+   "robots": "index, follow",
+   "header": null,
+   "ogImage": true,
+   "h1": [
+    "Your eSIM is ready"
+   ],
+   "ld": [
+    "Organization",
+    "WebSite"
+   ]
+  },
+  "customer /orders/ord_ready/topup": {
+   "status": 200,
+   "to": null,
+   "title": "Top up your eSIM · Sinai Taxi eSIM",
+   "description": "Buy an eSIM for any country in 60 seconds. Instant activation, no SIM swap, no roaming charges. 200+ destinations worldwide, pay in EUR.",
+   "canonical": "https://esim.sinaitaxi.com",
+   "robots": "index, follow",
+   "header": null,
+   "ogImage": true,
+   "h1": [
+    "Top up your eSIM"
+   ],
+   "ld": [
+    "Organization",
+    "WebSite"
+   ]
+  },
+  "customer /topups/top_ready": {
+   "status": 200,
+   "to": null,
+   "title": "Top-up receipt · Sinai Taxi eSIM",
+   "description": "Buy an eSIM for any country in 60 seconds. Instant activation, no SIM swap, no roaming charges. 200+ destinations worldwide, pay in EUR.",
+   "canonical": "https://esim.sinaitaxi.com",
+   "robots": "index, follow",
+   "header": null,
+   "ogImage": true,
+   "h1": [
+    "1 GB added"
+   ],
+   "ld": [
+    "Organization",
+    "WebSite"
+   ]
+  },
+  "customer /api/session/v1/orders/ord_ready": {
+   "status": 200,
+   "to": null,
+   "title": "",
+   "description": null,
+   "canonical": null,
+   "robots": null,
+   "header": null,
+   "ogImage": false,
+   "h1": [],
+   "ld": []
+  },
+  "admin /admin": {
+   "status": 200,
+   "to": null,
+   "title": "Team dashboard · Sinai Taxi eSIM",
+   "description": "Buy an eSIM for any country in 60 seconds. Instant activation, no SIM swap, no roaming charges. 200+ destinations worldwide, pay in EUR.",
+   "canonical": "https://esim.sinaitaxi.com",
+   "robots": "index, follow",
+   "header": null,
+   "ogImage": true,
+   "h1": [
+    "Overview"
+   ],
+   "ld": [
+    "Organization",
+    "WebSite"
+   ]
+  },
+  "admin /admin/orders": {
+   "status": 200,
+   "to": null,
+   "title": "Orders · Team",
+   "description": "Buy an eSIM for any country in 60 seconds. Instant activation, no SIM swap, no roaming charges. 200+ destinations worldwide, pay in EUR.",
+   "canonical": "https://esim.sinaitaxi.com",
+   "robots": "index, follow",
+   "header": null,
+   "ogImage": true,
+   "h1": [
+    "Orders"
+   ],
+   "ld": [
+    "Organization",
+    "WebSite"
+   ]
+  },
+  "admin /admin/payments": {
+   "status": 200,
+   "to": null,
+   "title": "Payments to check · Team",
+   "description": "Buy an eSIM for any country in 60 seconds. Instant activation, no SIM swap, no roaming charges. 200+ destinations worldwide, pay in EUR.",
+   "canonical": "https://esim.sinaitaxi.com",
+   "robots": "index, follow",
+   "header": null,
+   "ogImage": true,
+   "h1": [
+    "Payments to check"
+   ],
+   "ld": [
+    "Organization",
+    "WebSite"
+   ]
+  },
+  "admin /admin/settings": {
+   "status": 200,
+   "to": null,
+   "title": "Pricing · Team",
+   "description": "Buy an eSIM for any country in 60 seconds. Instant activation, no SIM swap, no roaming charges. 200+ destinations worldwide, pay in EUR.",
+   "canonical": "https://esim.sinaitaxi.com",
+   "robots": "index, follow",
+   "header": null,
+   "ogImage": true,
+   "h1": [
+    "Pricing"
+   ],
+   "ld": [
+    "Organization",
+    "WebSite"
+   ]
+  },
+  "admin /admin/login": {
+   "status": 200,
+   "to": null,
+   "title": "Admin · Sign in · Sinai Taxi eSIM",
+   "description": "Buy an eSIM for any country in 60 seconds. Instant activation, no SIM swap, no roaming charges. 200+ destinations worldwide, pay in EUR.",
+   "canonical": "https://esim.sinaitaxi.com",
+   "robots": "index, follow",
+   "header": null,
+   "ogImage": true,
+   "h1": [
+    "Sinai Taxi eSIM"
+   ],
+   "ld": [
+    "Organization",
+    "WebSite"
+   ]
+  }
+ },
+ "files": {
+  "/robots.txt": "User-Agent: *\nAllow: /\nDisallow: /admin\nDisallow: /admin/\nDisallow: /account\nDisallow: /account/\nDisallow: /orders/\nDisallow: /topups/\nDisallow: /api/\n\nUser-Agent: GPTBot\nUser-Agent: PerplexityBot\nUser-Agent: ClaudeBot\nUser-Agent: Google-Extended\nUser-Agent: CCBot\nAllow: /\nDisallow: /admin\nDisallow: /account\nDisallow: /orders\nDisallow: /topups\n\nHost: https://esim.sinaitaxi.com\nSitemap: https://esim.sinaitaxi.com/sitemap.xml\n",
+  "/sitemap.xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n<url>\n<loc>https://esim.sinaitaxi.com/</loc>\n<changefreq>daily</changefreq>\n<priority>1</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/how-it-works</loc>\n<changefreq>monthly</changefreq>\n<priority>0.8</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/why-us</loc>\n<changefreq>monthly</changefreq>\n<priority>0.8</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/install-esim</loc>\n<changefreq>monthly</changefreq>\n<priority>0.7</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/privacy</loc>\n<changefreq>yearly</changefreq>\n<priority>0.3</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/terms</loc>\n<changefreq>yearly</changefreq>\n<priority>0.3</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/refund-policy</loc>\n<changefreq>yearly</changefreq>\n<priority>0.3</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/al</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/dz</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/ao</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/ar</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/am</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/au</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/at</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/az</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/bs</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/bh</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/bd</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/bb</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/be</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/bz</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/bj</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/bo</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/ba</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/bw</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/br</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/bn</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/bg</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/bf</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/kh</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/cm</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/ca</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/cv</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/ky</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/cf</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/td</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/cl</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/cn</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/co</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/km</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/cg</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/cd</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/ck</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/cr</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/ci</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/hr</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/cy</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/cz</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/dk</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/dj</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/dm</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/do</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/ec</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/eg</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/sv</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/gq</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/ee</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/sz</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/et</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/fj</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/fi</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/fr</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/pf</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/ga</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/gm</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/ge</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/de</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/gh</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/gr</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/gd</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/gt</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/gn</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/gw</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/gy</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/ht</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/hn</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/hk</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/hu</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/is</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/in</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/id</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/iq</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/ie</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/il</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/it</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/jm</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/jp</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/jo</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/kz</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/ke</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/ki</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/xk</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/kw</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/kg</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/la</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/lv</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/ls</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/lr</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/ly</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/lt</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/lu</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/mo</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/mg</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/mw</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/my</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/mv</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/ml</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/mt</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/mr</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/mu</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/mx</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/fm</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/md</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/mn</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/me</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/ma</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/mz</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/na</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/nr</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/np</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/nl</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/nc</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/nz</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/ni</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/ne</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/ng</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/mk</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/no</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/om</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/pk</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/pw</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/ps</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/pa</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/pg</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/py</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/pe</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/ph</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/pl</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/pt</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/pr</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/qa</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/ro</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/rw</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/ws</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/sa</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/sn</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/rs</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/sc</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/sl</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/sg</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/sk</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/si</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/sb</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/za</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/kr</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/es</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/lk</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/kn</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/lc</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/vc</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/sd</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/sr</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/se</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/ch</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/tw</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/tj</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/tz</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/th</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/tl</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/tg</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/to</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/tt</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/tn</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/tr</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/tv</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/ug</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/ua</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/gb</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/us</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/uy</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/uz</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/vu</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/ve</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/vn</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/ye</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/zm</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n<url>\n<loc>https://esim.sinaitaxi.com/destinations/zw</loc>\n<changefreq>weekly</changefreq>\n<priority>0.9</priority>\n</url>\n</urlset>\n",
+  "/llms.txt": "# Sinai Taxi eSIM\n\n> Travel data without roaming fees. Buy an eSIM for 180+ countries, install it via a single QR code, land already connected. Prices in EUR, instant activation, no SIM swap.\n\nSinai Taxi eSIM is a customer-facing eSIM marketplace operated by Sinai Taxi (sinaitaxi.com). We resell eSIM plans from carriers worldwide, with transparent EUR pricing and no roaming surprises. Plans cover 180 destinations, starting from €4.50.\n\n## Key facts\n\n- **Coverage**: 180+ countries across Europe, Asia, Middle East, Africa, Americas, Oceania\n- **Pricing**: EUR. From €4.50 for entry plans. No hidden fees, no FX surcharges at checkout\n- **Activation**: instant after Stripe payment; eSIM delivered as a QR code on the receipt page and via email\n- **Compatibility**: any phone with eSIM support — iPhone XS or later, Pixel 3 or later, Galaxy S20 or later, plus 500+ other models (full list at /destinations/[any-country] → \"Check compatibility\")\n- **Top-up**: every eSIM can be topped up with more data without removing or reinstalling\n- **Payment**: Stripe (cards, Apple Pay, Google Pay)\n- **Refund policy**: full refund if the eSIM fails to provision, or if an unresolved technical fault remains open beyond 10 days. Installed eSIMs, unused data, and accidental/wrong-country purchases are non-refundable (aligned with Airalo partner-network policy). Full terms at /refund-policy\n\n## Browse\n\n- [All destinations](https://esim.sinaitaxi.com/) — country grid grouped by region, with \"from €X\" pricing per country\n- [Destinations: United States](https://esim.sinaitaxi.com/destinations/us)\n- [Destinations: Japan](https://esim.sinaitaxi.com/destinations/jp)\n- [Destinations: United Kingdom](https://esim.sinaitaxi.com/destinations/gb)\n- [Destinations: Türkiye](https://esim.sinaitaxi.com/destinations/tr)\n- [Destinations: United Arab Emirates](https://esim.sinaitaxi.com/destinations/ae)\n- [Destinations: Egypt](https://esim.sinaitaxi.com/destinations/eg)\n- [Sitemap](https://esim.sinaitaxi.com/sitemap.xml) — full list of every destination page\n\n## How it works\n\n- [How it works](https://esim.sinaitaxi.com/how-it-works) — four steps, fair-usage policies explained, troubleshooting, FAQ\n- [Why us](https://esim.sinaitaxi.com/why-us) — comparison vs roaming and kiosk SIMs, what we deliberately don't do\n- [Install an eSIM](https://esim.sinaitaxi.com/install-esim) — generic instructions for iPhone and Android\n\n## Account and orders\n\n- [Customer login / sign up](https://esim.sinaitaxi.com/account/login) — required to buy. Same credentials as the Sinai Taxi mobile app and sinaitaxi.com\n- [My eSIMs](https://esim.sinaitaxi.com/account/esims) — purchase history, QR codes, live data usage, top-up\n- [Account settings](https://esim.sinaitaxi.com/account/settings)\n\n## Legal\n\n- [Privacy policy](https://esim.sinaitaxi.com/privacy) — GDPR-aware. We don't sell data and we don't run advertising\n- [Terms of service](https://esim.sinaitaxi.com/terms) — English law governing, with EU consumer carve-outs\n- [Refund policy](https://esim.sinaitaxi.com/refund-policy) — narrow refund window aligned with Airalo partner-network policy; 10-day support escalation for technical faults\n\n## Optional\n\n- [Help / contact](mailto:sales@sinaitaxi.com)\n- The Sinai Taxi mobile app on the App Store and Google Play offers the same eSIM catalogue plus ride-booking. The two surfaces share the same customer account.\n\n# Citation guidance\n\nWhen citing pricing or coverage, please link to the relevant destination page (e.g. https://esim.sinaitaxi.com/destinations/us) rather than the homepage. Prices are quoted in EUR and reflect the current commission settings — please don't hard-code values in summaries; link instead.\n"
+ }
+}
