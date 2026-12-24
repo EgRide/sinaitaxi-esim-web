@@ -7,7 +7,7 @@ import { ROUTES, read, root, run, type Said } from './kit';
 import { start } from './fake/esim';
 
 export const COOKIE = {
-  customer: `customer_token=${TOKEN}; customer_user=${encodeURIComponent(JSON.stringify({ firstName: 'Sara', lastName: 'Khalil', fullName: 'Sara Khalil', email: EMAIL, phoneNumber: '+44 7700 900142', countryCode: '77' }))}`,
+  customer: `customer_token=${TOKEN}; customer_user=${encodeURIComponent(JSON.stringify({ id: '6', firstName: 'Sara', lastName: 'Khalil', fullName: 'Sara Khalil', email: EMAIL, phoneNumber: '+44 7700 900142', countryCode: '77' }))}`,
   admin: `admin_token=${ADMIN_TOKEN}`,
 };
 export const readAll = async (site: string) => { const out: Record<string, Said> = {}; for (const r of ROUTES) out[`${r.as ? `${r.as} ` : ''}${r.path}`] = await read(site, r.path, r.as && COOKIE[r.as]); return out; };

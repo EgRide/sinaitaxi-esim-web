@@ -1,5 +1,5 @@
 // Shared by the checks: the build made for the fake service, a running copy of it, and what a page says about itself.
-import { spawn, spawnSync } from 'node:child_process';
+import { spawn } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { join } from 'node:path';
@@ -11,10 +11,11 @@ export const DIST = '.next-check';
 /** Only these reach a child: nothing from this machine's own settings or a .env file's values can get in. */
 const clean = (more: Record<string, string>) => ({ PATH: process.env.PATH, HOME: process.env.HOME, NEXT_TELEMETRY_DISABLED: '1', NEXT_DIST_DIR: DIST, NEXT_PUBLIC_API_BASE_URL: FAKE_BASE, NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: 'pk_test_fake', ...more }) as unknown as NodeJS.ProcessEnv;
 const stamp = join(root, DIST, 'made-for');
-export const build = (more: Record<string, string> = {}) => {
+/** Not `spawnSync`: the fake service lives in this same process and must be able to answer while the build runs. */
+export const build = async (more: Record<string, string> = {}) => {
   for (const f of ['.env', '.env.local', '.env.production', '.env.production.local']) if (existsSync(join(root, f))) { console.error(`${f} is in this folder. The checks do not run next to real settings.`); process.exit(1); }
-  const r = spawnSync(process.execPath, [join(root, 'node_modules/next/dist/bin/next'), 'build'], { cwd: root, env: clean({ NODE_ENV: 'production', ...more }), stdio: 'inherit' });
-  if (r.status) process.exit(r.status); writeFileSync(stamp, FAKE_BASE);
+  const p = spawn(process.execPath, [join(root, 'node_modules/next/dist/bin/next'), 'build'], { cwd: root, env: clean({ NODE_ENV: 'production', ...more }), stdio: 'inherit' });
+  const status = await new Promise<number>((r) => p.on('exit', (c) => r(c ?? 1))); if (status) process.exit(status); writeFileSync(stamp, FAKE_BASE);
 };
 /** ⚠️ The service's address is fixed when the site is built. A build made for another address is refused here: a check must never reach the real one. */
 export const mustBeFake = () => { if (!existsSync(stamp) || readFileSync(stamp, 'utf8') !== FAKE_BASE) { console.error('Run `npm run check:build` first: the checks use a build made for the fake service.'); process.exit(1); } };

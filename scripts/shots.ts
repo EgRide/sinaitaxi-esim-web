@@ -20,7 +20,7 @@ export const context = async (b: Browser, site: string, o: { width: number; dark
     if (o.stripe !== false && u.hostname === 'js.stripe.com' && r.request().resourceType() === 'script') return r.fulfill({ status: 200, contentType: 'text/javascript', body: CARD_STUB });
     return r.abort();
   });
-  if (o.as) await c.addCookies([{ name: o.as === 'admin' ? 'admin_token' : 'customer_token', value: o.as === 'admin' ? ADMIN_TOKEN : TOKEN, url: site }, ...(o.as === 'customer' ? [{ name: 'customer_user', value: encodeURIComponent(JSON.stringify({ firstName: 'Sara', lastName: 'Khalil', fullName: 'Sara Khalil', email: EMAIL, phoneNumber: '+44 7700 900142', countryCode: '77' })), url: site }] : [])]);
+  if (o.as) await c.addCookies([{ name: o.as === 'admin' ? 'admin_token' : 'customer_token', value: o.as === 'admin' ? ADMIN_TOKEN : TOKEN, url: site }, ...(o.as === 'customer' ? [{ name: 'customer_user', value: encodeURIComponent(JSON.stringify({ id: '6', firstName: 'Sara', lastName: 'Khalil', fullName: 'Sara Khalil', email: EMAIL, phoneNumber: '+44 7700 900142', countryCode: '77' })), url: site }] : [])]);
   return { c, outside };
 };
 const PAGES: Array<[name: string, path: string, as?: 'customer' | 'admin', act?: (p: Page) => Promise<unknown>]> = [
