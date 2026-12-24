@@ -24,6 +24,8 @@
   --psoft: #e4ebfd;
   --leaf: #9fd3a0;
   --onleaf: #0b1533;
+  --gold: #f2c14e;
+  --ongold: #0b1533;
   --lsoft: #e3f3e3;
   --green: #1f7a35;
   --navy: #0b1533;
@@ -82,6 +84,8 @@
   --psoft: #1b2650;
   --leaf: #2f6b45;
   --onleaf: #e8f7e9;
+  --gold: #e0ad3a;
+  --ongold: #0b1533;
   --lsoft: #14301f;
   --green: #6fd17c;
   --navy: #17234a;
@@ -141,6 +145,8 @@
   --psoft: #1b2650;
   --leaf: #2f6b45;
   --onleaf: #e8f7e9;
+  --gold: #e0ad3a;
+  --ongold: #0b1533;
   --lsoft: #14301f;
   --green: #6fd17c;
   --navy: #17234a;
@@ -209,6 +215,8 @@
   --color-psoft: var(--psoft);
   --color-leaf: var(--leaf);
   --color-onleaf: var(--onleaf);
+  --color-gold: var(--gold);
+  --color-ongold: var(--ongold);
   --color-lsoft: var(--lsoft);
   --color-green: var(--green);
   --color-navy: var(--navy);

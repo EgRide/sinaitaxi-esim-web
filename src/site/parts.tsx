@@ -4,7 +4,7 @@ import clsx from 'clsx';
 import type { ReactNode } from 'react';
 import { Disc, H2, Icon, Tick, type IconName, type Tone } from '@/ui/kit';
 
-const COLOR = { nleaf: 'var(--nleaf)', navy: 'var(--navy)', primary: 'var(--primary)', onp: 'var(--onp)', ink: 'var(--ink)', psoft: 'var(--psoft)', leaf: 'var(--leaf)', onleaf: 'var(--onleaf)', surface: 'var(--surface)' };
+const COLOR = { nleaf: 'var(--nleaf)', navy: 'var(--navy)', primary: 'var(--primary)', onp: 'var(--onp)', ink: 'var(--ink)', psoft: 'var(--psoft)', leaf: 'var(--leaf)', onleaf: 'var(--onleaf)', gold: 'var(--gold)', ongold: 'var(--ongold)', surface: 'var(--surface)' };
 type C = keyof typeof COLOR;
 export const SimChip = ({ s = 46, c = 'nleaf', l = 'navy' }: { s?: number; c?: C; l?: C }) => <svg width={s} height={Math.round(s * 0.78)} viewBox="0 0 46 36" fill="none" aria-hidden="true" className="block flex-none"><rect x="1" y="1" width="44" height="34" rx="8" fill={COLOR[c]} /><path d="M1 12h13M1 24h13M32 12h13M32 24h13M14 1v34M32 1v34M14 18h18" stroke={COLOR[l]} strokeWidth="2" /></svg>;
 export const clip = (n: number) => ({ clipPath: `polygon(0 0, calc(100% - ${n}px) 0, 100% ${n}px, 100% 100%, 0 100%)` });
@@ -16,7 +16,7 @@ export const SimCard = ({ country, data, days, top, right, foot, tone = 'navy', 
     {foot && <div className={clsx('border-t-2 border-dashed pt-16 t-14 font-medium', tone === 'navy' ? 'border-nline text-nm' : 'border-onleaf/25')}>{foot}</div>}
   </div></div>
 );
-const MINI = { blue: ['bg-psoft text-ink', 'ink', 'psoft'], leaf: ['bg-leaf text-onleaf', 'onleaf', 'leaf'], navy: ['bg-navy text-onn', 'nleaf', 'navy'], primary: ['bg-primary text-onp', 'onp', 'primary'] } as const;
+const MINI = { blue: ['bg-psoft text-ink', 'ink', 'psoft'], leaf: ['bg-leaf text-onleaf', 'onleaf', 'leaf'], gold: ['bg-gold text-ongold', 'ongold', 'gold'], navy: ['bg-navy text-onn', 'nleaf', 'navy'], primary: ['bg-primary text-onp', 'onp', 'primary'] } as const;
 export const MiniSim = ({ a, b, tone = 'blue', w = 112, h = 92 }: { a: string; b: string; tone?: keyof typeof MINI; w?: number; h?: number }) => { const [c, chip, line] = MINI[tone]; return <span aria-hidden="true" className={clsx('flex flex-none flex-col justify-between r-18 p-12', c)} style={{ width: w, height: h, ...clip(24) }}><SimChip s={24} c={chip} l={line} /><span className="flex flex-col gap-2"><span className="font-serif leading-none font-extrabold tracking-[-.03em] whitespace-nowrap" style={{ fontSize: a.length > 8 ? 17 : a.length > 6 ? 19 : 26 }}>{a}</span><span className="t-12 font-semibold whitespace-nowrap">{b}</span></span></span>; };
 /** A country's two letters. Flags are not drawn: the same mark everywhere, and no picture from another company. */
 export const Cc = ({ code, on, s = 40, round }: { code: string; on?: boolean; s?: number; round?: boolean }) => <span aria-hidden="true" className={clsx('mono-12 inline-flex flex-none items-center justify-center', round ? 'rounded-full' : 'r-10', on ? 'bg-primary text-onp' : 'bg-psoft text-ink')} style={{ width: s, height: round ? s : Math.round(s * 0.78) }}>{code}</span>;

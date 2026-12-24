@@ -37,7 +37,9 @@ const packages = (code: string) => {
     p('20gb-30', '20 GB', 30, 19.8, { type: 'global', countries: COUNTRIES.slice(0, 120).map(({ code: k, name }) => ({ code: k, name })).concat({ code: c.code, name: c.name }), otherInfo: 'An identity check may be needed before the first use.' }),
   ];
   if (code.toUpperCase() === 'AT') return std.slice(0, 1);
-  return [p('unl-30', 'Unlimited', 30, 69, unl), p('unl-15', 'Unlimited', 15, 42.8, unl), p('unl-10', 'Unlimited', 10, 31.1, unl), p('unl-7', 'Unlimited', 7, 24, unl), p('unl-5', 'Unlimited', 5, 18.4, unl), ...std];
+  const all = [p('unl-30', 'Unlimited', 30, 69, unl), p('unl-15', 'Unlimited', 15, 42.8, unl), p('unl-10', 'Unlimited', 10, 31.1, unl), p('unl-7', 'Unlimited', 7, 24, unl), p('unl-5', 'Unlimited', 5, 18.4, unl), ...std];
+  /* As the real service did until 24 Dec 2026: the top-up of a plan stands beside it, alike but for its id. */
+  return [...all, ...all.slice(0, 7).map((x) => ({ ...x, id: `${x.id}-topup` }))];
 };
 
 const DEVICES = [
