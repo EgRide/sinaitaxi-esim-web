@@ -146,13 +146,6 @@ export const schemas = {
     description: `${params.packageCount} prepaid travel data plans for ${params.countryName}. Pay in EUR, instant QR-code activation, no roaming charges.`,
     brand: { '@id': ORG_ID },
     category: 'Travel data eSIM',
-    aggregateRating: {
-      '@type': 'AggregateRating',
-      ratingValue: '4.8',
-      reviewCount: '120',
-      bestRating: '5',
-      worstRating: '1',
-    },
     offers: {
       '@type': 'AggregateOffer',
       priceCurrency: 'EUR',
