@@ -3,10 +3,15 @@
 // "pending" (Stripe webhook → Airalo order placement on the
 // API). Once fulfilled, we render the QR code + activation
 // instructions from Airalo's order response.
+import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { api } from '@/lib/api';
 import { customerToken } from '@/lib/customer-auth';
+import { Wrap } from '@/site/parts';
+import { PRIVATE } from '@/site/private';
 import { OrderPoller } from './OrderPoller';
+
+export const metadata: Metadata = { title: 'Your eSIM order', ...PRIVATE };
 
 type Params = Promise<{ id: string }>;
 type Search = Promise<{ t?: string }>;
@@ -45,8 +50,8 @@ export default async function OrderPage({
     notFound();
   }
   return (
-    <section className="mx-auto max-w-2xl px-6 py-10">
+    <Wrap className="flex flex-col gap-20 pt-28 pb-56">
       <OrderPoller initial={initial} accessToken={t} />
-    </section>
+    </Wrap>
   );
 }

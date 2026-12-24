@@ -6,37 +6,26 @@
 //   • pending (>30min, has client secret) — Resume Payment with Stripe Elements
 //   • pending (>30min, no secret) — "Loading your eSIM…" history view
 //   • cancelled           — "This order expired" with CTA to start fresh
-//   • fulfilled           — QR + Airalo's localized install steps + usage
+//   • fulfilled           — QR + the network's own install steps + usage
 //   • fulfillment_failed  — error panel with support contact
+import clsx from 'clsx';
 import Link from 'next/link';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { loadStripe, type Stripe } from '@stripe/stripe-js';
-import {
-  Elements,
-  PaymentElement,
-  useStripe,
-  useElements,
-} from '@stripe/react-stripe-js';
-import {
-  Database,
-  Clock,
-  Smartphone,
-  QrCode,
-  Settings,
-  Activity,
-  ArrowRight,
-  Apple,
-  Copy,
-  CheckCircle2,
-  Wifi,
-  XCircle,
-  RotateCcw,
-  Lock,
-} from 'lucide-react';
+import { Elements, useStripe, useElements } from '@stripe/react-stripe-js';
+import { PayBox, cardLook } from '@/buy/pay';
 import { api, clearCartToken, type OrderDetail, type InstallInstructions, type UsageSnapshot, type DeviceInstructions } from '@/lib/api';
-import { cn } from '@/lib/cn';
 import { orderPhase, pollEveryMs } from '@/lib/orderPhase';
 import { fmtPrice } from '@/lib/price';
+import { COMPANY, MAIL, wa } from '@/site/info';
+import { EndCard, Nums, SimCard } from '@/site/parts';
+import { day } from '@/site/words';
+import { Seg } from '@/ui/form';
+import { Badge, Btn, Card, Icon, KV, P } from '@/ui/kit';
+
+const Mail = () => <a className="font-semibold text-ink underline" href={MAIL}>{COMPANY.email}</a>;
+const where = (o: OrderDetail) => (o.package.countries?.length === 1 ? o.package.countries[0]!.name : o.package.countries?.length ? `${o.package.countries.length} countries` : 'Travel data');
+const days = (n: number) => `${n} ${n === 1 ? 'day' : 'days'}`;
 
 export const OrderPoller: React.FC<{ initial: OrderDetail; accessToken?: string }> = ({
   initial,
@@ -114,130 +103,22 @@ export const OrderPoller: React.FC<{ initial: OrderDetail; accessToken?: string 
 };
 
 // Paid; the eSIM is being bought. Usually a few seconds.
-const Preparing: React.FC<{ order: OrderDetail }> = ({ order }) => (
-  <div className="flex flex-col items-center gap-4 py-16">
-    <div className="animate-spin h-10 w-10 rounded-full border-4 border-brand-500 border-t-transparent" />
-    <h1 className="text-xl font-bold">Payment received. Getting your eSIM ready…</h1>
-    <p className="text-sm text-ink-600 text-center max-w-sm">
-      This usually takes a few seconds. You can leave this page open:
-      we&apos;ll also email the QR code to <strong>{order.email}</strong>.
-    </p>
-  </div>
-);
-
+const Preparing: React.FC<{ order: OrderDetail }> = ({ order }) => <EndCard live spin icon="card-sim" tone="green" title="Payment received. Getting your eSIM ready…">This usually takes a few seconds. You can leave this page open: we’ll also email <strong className="text-fg">{order.email}</strong> as soon as it’s ready.</EndCard>;
 // The payment check held the payment for a person to look at. Nothing is bought until it is approved; a payment that
 // is not approved is refunded in full.
-const Checking: React.FC<{ order: OrderDetail }> = ({ order }) => (
-  <div className="rounded-3xl border border-amber-200 bg-amber-50 p-6 sm:p-8 text-center">
-    <div className="grid place-items-center w-14 h-14 rounded-2xl bg-amber-100 text-amber-700 mx-auto mb-4">
-      <Clock className="h-7 w-7" />
-    </div>
-    <h1 className="text-2xl font-extrabold tracking-tight">We&apos;re checking your payment</h1>
-    <p className="text-sm text-ink-700 mt-2 max-w-sm mx-auto leading-relaxed">
-      Some payments get a quick check by our team before the eSIM is sent.
-      Once it&apos;s approved, your eSIM appears here and we email it to{' '}
-      <strong>{order.email}</strong>. If we can&apos;t approve it, the full amount
-      goes back to your card.
-    </p>
-    <p className="text-xs text-ink-500 mt-4">Reference: {order.id}</p>
-  </div>
-);
-
-const Refunded: React.FC<{ order: OrderDetail; done: boolean }> = ({ order, done }) => (
-  <div className="rounded-3xl border border-ink-100 bg-white p-6 sm:p-8 text-center">
-    <div className="grid place-items-center w-14 h-14 rounded-2xl bg-ink-100 text-ink-500 mx-auto mb-4">
-      <RotateCcw className="h-7 w-7" />
-    </div>
-    <h1 className="text-2xl font-extrabold tracking-tight">{done ? 'This order was refunded' : 'Your refund is on its way'}</h1>
-    <p className="text-sm text-ink-600 mt-2 max-w-sm mx-auto leading-relaxed">
-      The money goes back to the card you paid with. How long it takes to show
-      depends on your bank. Questions: <a className="underline" href="mailto:sales@sinaitaxi.com">sales@sinaitaxi.com</a>.
-    </p>
-    <p className="text-xs text-ink-500 mt-4">Reference: {order.id}</p>
-  </div>
-);
-
+const Checking: React.FC<{ order: OrderDetail }> = ({ order }) => <EndCard live icon="shield-check" tone="blue" title="We’re checking your payment" reference={order.id}>Some payments get a quick check by our team before the eSIM is sent. Once it’s approved, your eSIM appears here and we email it to <strong className="text-fg">{order.email}</strong>. If we can’t approve it, the full amount goes back to your card.</EndCard>;
+const Refunded: React.FC<{ order: OrderDetail; done: boolean }> = ({ order, done }) => <EndCard icon={done ? 'check' : 'undo-2'} tone={done ? 'green' : 'blue'} title={done ? 'This order was refunded' : 'Your refund is on its way'} reference={order.id}>The money goes back to the card you paid with. How long it takes to show depends on your bank. Questions: <Mail />.</EndCard>;
 // A status this page does not know yet. Never shown as ready.
-const Unclear: React.FC<{ order: OrderDetail }> = ({ order }) => (
-  <div className="rounded-3xl border border-ink-100 bg-white p-6 sm:p-8 text-center">
-    <h1 className="text-2xl font-extrabold tracking-tight">We&apos;re looking at this order</h1>
-    <p className="text-sm text-ink-600 mt-2 max-w-sm mx-auto leading-relaxed">
-      Your eSIM isn&apos;t ready to show here. Email{' '}
-      <a className="underline" href="mailto:sales@sinaitaxi.com">sales@sinaitaxi.com</a> with the reference below and we&apos;ll help.
-    </p>
-    <p className="text-xs text-ink-500 mt-4">Reference: {order.id}</p>
-  </div>
-);
+const Unclear: React.FC<{ order: OrderDetail }> = ({ order }) => <EndCard icon="search" tone="grey" title="We’re looking at this order" reference={order.id}>Your eSIM isn’t ready to show here. Email <Mail /> with the reference below and we’ll help.</EndCard>;
+const Pending = () => <EndCard live spin icon="refresh-cw" tone="blue" title="Confirming your payment…">Your eSIM will appear here in a few seconds. You can leave this page open. We’ll also email you as soon as it’s ready.</EndCard>;
+// Shown when the customer comes back to a `pending` order from My eSIMs and the payment can not be read right now.
+const ResumingHistory = () => <EndCard live spin icon="refresh-cw" tone="blue" title="Loading your eSIM…">If this purchase didn’t complete earlier, you’ll be able to resume payment in a moment. No charge has been made twice.</EndCard>;
+const Failed: React.FC<{ order: OrderDetail }> = ({ order }) => <EndCard icon="triangle-alert" tone="danger" title="Something went wrong" reference={order.id} action={<Btn kind="line" icon="whatsapp" href={wa(`I need help with eSIM order ${order.id}`)} target="_blank">Contact support</Btn>}>Your payment was received but we couldn’t activate the eSIM with our provider. Our team has been notified and we’ll contact you at <strong className="text-fg">{order.email}</strong> with the activation details, or a full refund.</EndCard>;
+// Shown when the 59-minute expiry sweep has flipped the order to `cancelled` because the customer never finished
+// paying. Stripe has been told to cancel the PaymentIntent at the same time, so the card isn't held.
+const Expired: React.FC<{ order: OrderDetail }> = ({ order }) => <EndCard icon="hourglass" tone="warn" title="This order expired" reference={order.id} action={<><Btn href="/#all">Browse destinations</Btn><Btn kind="line" href="/account/esims">Back to My eSIMs</Btn></>}>We couldn’t complete the payment within the 60-minute hold window, so the order was cancelled automatically. No charge was made.</EndCard>;
 
-const Pending = () => (
-  <div className="flex flex-col items-center gap-4 py-16">
-    <div className="animate-spin h-10 w-10 rounded-full border-4 border-brand-500 border-t-transparent" />
-    <h1 className="text-xl font-bold">Confirming your payment…</h1>
-    <p className="text-sm text-ink-600 text-center max-w-sm">
-      Your eSIM will appear here in a few seconds. You can leave
-      this page open — we'll also email the QR code as soon as
-      it's ready.
-    </p>
-  </div>
-);
-
-// Shown when the customer revisits a `pending` order from the
-// My eSIMs history list. The original Pending copy ("Confirming
-// your payment…") is misleading days after checkout, so we make
-// it clear they can still complete the payment without scaring
-// them about a duplicate charge.
-const ResumingHistory = () => (
-  <div className="flex flex-col items-center gap-4 py-16">
-    <div className="animate-spin h-10 w-10 rounded-full border-4 border-brand-500 border-t-transparent" />
-    <h1 className="text-xl font-bold">Loading your eSIM…</h1>
-    <p className="text-sm text-ink-600 text-center max-w-sm">
-      If this purchase didn&apos;t complete earlier, you&apos;ll be able to
-      resume payment in a moment. No charge has been made twice.
-    </p>
-  </div>
-);
-
-const Failed: React.FC<{ order: OrderDetail }> = ({ order }) => (
-  <div className="rounded-3xl border border-red-200 bg-red-50 p-6">
-    <h1 className="text-xl font-bold text-red-900">Something went wrong</h1>
-    <p className="text-sm text-red-800 mt-2">
-      Your payment was received but we couldn't activate the eSIM
-      with our provider. Our team has been notified and we'll
-      contact you at <strong>{order.email}</strong> with the
-      activation details (or a full refund).
-    </p>
-    <p className="text-xs text-red-700 mt-3">Reference: {order.id}</p>
-  </div>
-);
-
-// Shown when the 59-minute expiry sweep has flipped the order to
-// `cancelled` because the customer never finished paying. Stripe
-// has been told to cancel the PaymentIntent at the same time, so
-// the card isn't held. Customers can simply start a new order.
-const Expired: React.FC<{ order: OrderDetail }> = ({ order }) => (
-  <div className="rounded-3xl border border-ink-100 bg-white p-6 sm:p-8 text-center">
-    <div className="grid place-items-center w-14 h-14 rounded-2xl bg-ink-100 text-ink-500 mx-auto mb-4">
-      <XCircle className="h-7 w-7" />
-    </div>
-    <h1 className="text-2xl font-extrabold tracking-tight">This order expired</h1>
-    <p className="text-sm text-ink-600 mt-2 max-w-sm mx-auto leading-relaxed">
-      We couldn&apos;t complete the payment within the 60-minute hold window
-      so the order was cancelled automatically. No charge was made.
-    </p>
-    <div className="mt-5 flex flex-col sm:flex-row gap-2 justify-center">
-      <Link href="/" className="btn-primary !text-sm">
-        Browse destinations
-      </Link>
-      <Link href="/account/esims" className="btn-secondary !text-sm">
-        Back to My eSIMs
-      </Link>
-    </div>
-    <p className="text-[11px] text-ink-400 mt-4">Reference: {order.id}</p>
-  </div>
-);
-
-// Lazy-init Stripe client. The same pattern as CheckoutForm — kept
-// local so this file remains self-contained.
+// Lazy-init Stripe client. The same pattern as CheckoutForm.
 let _stripe: Promise<Stripe | null> | null = null;
 const stripePromise = (): Promise<Stripe | null> => {
   if (_stripe) return _stripe;
@@ -247,66 +128,17 @@ const stripePromise = (): Promise<Stripe | null> => {
   return _stripe;
 };
 
-// Resume Payment — re-mounts Stripe Elements with the original
-// clientSecret so the customer can finish a checkout they
-// abandoned earlier. We re-use the same PaymentIntent so no new
-// order row is created, and the existing receipt_email + metadata
-// (orderId, packageId) stay attached so the webhook still fulfills
-// correctly when payment completes.
+// Resume Payment — re-mounts Stripe Elements with the original clientSecret so the customer can finish a checkout they
+// abandoned earlier. The same PaymentIntent: no new order is made, and the webhook still delivers this one.
 const ResumePayment: React.FC<{ order: OrderDetail; clientSecret: string; accessToken?: string }> = ({
   order,
   clientSecret,
   accessToken,
 }) => {
-  const options = useMemo(
-    () => ({
-      clientSecret,
-      appearance: {
-        theme: 'stripe' as const,
-        variables: { colorPrimary: '#1E5EFF', borderRadius: '12px' },
-      },
-    }),
-    [clientSecret],
-  );
-
-  return (
-    <div className="space-y-5">
-      <div className="rounded-3xl bg-gradient-to-br from-amber-50 to-white border border-amber-200 p-5 sm:p-6">
-        <span className="text-xs font-bold uppercase tracking-widest text-amber-700">
-          Payment pending
-        </span>
-        <h1 className="mt-1 text-2xl sm:text-3xl font-extrabold tracking-tight">
-          Finish your purchase
-        </h1>
-        <p className="text-sm text-ink-600 mt-2 leading-relaxed">
-          We saved your order. You have less than an hour from when
-          you started to complete payment — after that the order is
-          automatically cancelled. <strong>No charge has been made yet.</strong>
-        </p>
-        <div className="mt-3 flex flex-wrap gap-2 text-xs">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-ink-100 font-semibold">
-            {order.package.data}
-          </span>
-          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-ink-100 font-semibold">
-            {order.package.validity} days
-          </span>
-          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-ink-100 font-bold text-brand-700">
-            {fmtPrice(order.retailPrice, order.currency)}
-          </span>
-        </div>
-      </div>
-
-      <div className="rounded-3xl bg-white border border-ink-100 shadow-soft p-5 sm:p-6">
-        <Elements stripe={stripePromise()} options={options}>
-          <ResumePaymentForm order={order} accessToken={accessToken} />
-        </Elements>
-      </div>
-
-      <p className="text-xs text-ink-500 text-center">
-        Want to start over? <Link href="/" className="font-semibold text-brand-700 hover:underline">Browse other plans</Link>
-      </p>
-    </div>
-  );
+  const options = useMemo(() => ({ clientSecret, appearance: cardLook() }), [clientSecret]);
+  return <div className="grid grid-cols-[1.2fr_1fr] items-start gap-28 ph:grid-cols-1"><div className="flex flex-col gap-18"><div className="flex flex-col gap-8"><Badge tone="warn" icon="hourglass" className="self-start">Payment pending</Badge><h1 className="f-44 ph:!text-[34px]">Finish your purchase</h1><P className="t-16">We saved your order. You have less than an hour from when you started to complete payment. After that the order is cancelled automatically. <strong className="text-fg">No charge has been made yet.</strong></P></div>
+    <Card pad={26}><Elements stripe={stripePromise()} options={options}><ResumePaymentForm order={order} accessToken={accessToken} /></Elements></Card></div>
+    <aside aria-label="Your plan" className="flex flex-col gap-14"><SimCard country={where(order)} data={order.package.data} days={days(order.package.validity)} z={46} top={<Badge tone="warn" icon="hourglass">Payment pending</Badge>} foot={<span className="flex items-end justify-between"><span>Total</span><span className="f-26 leading-none text-onn">{fmtPrice(order.retailPrice, order.currency)}</span></span>} /><P>Want to start over? <Link href="/#all" className="-my-12 inline-block py-12 font-semibold text-ink underline">Browse other plans</Link></P></aside></div>;
 };
 
 const ResumePaymentForm: React.FC<{ order: OrderDetail; accessToken?: string }> = ({ order, accessToken }) => {
@@ -346,35 +178,15 @@ const ResumePaymentForm: React.FC<{ order: OrderDetail; accessToken?: string }> 
     window.location.reload();
   };
 
-  return (
-    <form onSubmit={onPay} className="flex flex-col gap-4">
-      <PaymentElement />
-      {error ? (
-        <p className="text-xs text-red-700 bg-red-50 rounded-lg px-3 py-2">{error}</p>
-      ) : null}
-      <button
-        type="submit"
-        disabled={!stripe || submitting}
-        className={cn('btn-primary disabled:bg-ink-300')}>
-        {submitting ? (
-          'Processing…'
-        ) : (
-          <>
-            <Lock className="h-4 w-4" />
-            Pay {fmtPrice(order.retailPrice, order.currency)}
-          </>
-        )}
-      </button>
-      <p className="inline-flex items-center justify-center gap-1.5 text-xs text-ink-500">
-        <RotateCcw className="h-3 w-3" />
-        Same order — finishing this completes the original purchase
-      </p>
-    </form>
-  );
+  return <PayBox onPay={onPay} submitting={submitting} off={!stripe} error={error} label={`Pay ${fmtPrice(order.retailPrice, order.currency)}`}><P className="t-14">Same order: finishing this completes the original purchase.</P></PayBox>;
 };
 
 const Fulfilled: React.FC<{ order: OrderDetail; accessToken?: string }> = ({ order, accessToken }) => {
+  const [platform, setPlatform] = useState<Platform>('ios');
+  /* After the first paint: the server does not know the phone. */
+  useEffect(() => { setPlatform(detectPlatform()); }, []);
   const [instructions, setInstructions] = useState<InstallInstructions | null>(null);
+  const [asked, setAsked] = useState<'loading' | 'done'>('loading');
   const [usage, setUsage] = useState<UsageSnapshot | null>(null);
 
   const fetchUsage = async () => {
@@ -383,9 +195,13 @@ const Fulfilled: React.FC<{ order: OrderDetail; accessToken?: string }> = ({ ord
       setUsage(next);
     } catch { /* ignore — keep last good snapshot */ }
   };
+  const loadInstall = async () => {
+    setAsked('loading');
+    try { setInstructions(await api.installInstructions(order.id, 'en', accessToken)); } catch { /* the page offers "Try again" */ } finally { setAsked('done'); }
+  };
   useEffect(() => {
     // Fetch once on mount — instructions don't change.
-    api.installInstructions(order.id, 'en', accessToken).then(setInstructions).catch(() => {});
+    void loadInstall();
     // Usage refreshes on each tab focus + initial mount.
     void fetchUsage();
     const onFocus = () => { void fetchUsage(); };
@@ -394,63 +210,21 @@ const Fulfilled: React.FC<{ order: OrderDetail; accessToken?: string }> = ({ ord
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [order.id, accessToken]);
 
-  const iccid = instructions?.iccid ?? null;
-
-  return (
-    <div className="space-y-6">
-      {/* Hero — order summary */}
-      <div className="rounded-3xl bg-gradient-to-br from-brand-50 via-white to-accent-50 border border-brand-100 p-6">
-        <span className="text-xs font-bold uppercase tracking-widest text-emerald-700">
-          Activated
-        </span>
-        <h1 className="mt-1 text-3xl font-extrabold tracking-tight">Your eSIM is ready</h1>
-        <p className="text-sm text-ink-600 mt-1">
-          Receipt + activation instructions sent to <strong>{order.email}</strong>.
-        </p>
-        <div className="mt-4 flex flex-wrap gap-2 text-xs">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-ink-100 font-semibold">
-            <Database className="h-3.5 w-3.5 text-ink-500" />
-            {order.package.data}
-          </span>
-          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-ink-100 font-semibold">
-            <Clock className="h-3.5 w-3.5 text-ink-500" />
-            {order.package.validity} days
-          </span>
-          {iccid ? (
-            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-ink-100 font-mono text-[11px] text-ink-500">
-              ICCID {iccid.slice(-10)}
-            </span>
-          ) : null}
-        </div>
-      </div>
-
-      {/* Live usage card */}
+  const iccid = instructions?.iccid ?? null; const p = order.package;
+  const device = instructions?.instructions?.data?.instructions?.[platform]?.[0];
+  /* The network's own code first, then the one our server read from the order. */
+  const code = device?.installation_via_qr_code?.smdp_address_and_activation_code ?? instructions?.lpa ?? null;
+  const qr = instructions?.qrCode ?? instructions?.qrCodeUrl ?? null;
+  return <>
+    <section className="flex items-center gap-18 r-28 bg-leaf p-24 text-onleaf ph:flex-col ph:items-start ph:gap-12 ph:p-18"><span aria-hidden="true" className="flex size-56 flex-none items-center justify-center rounded-full bg-surface text-green"><Icon name="check" size={28} w={2.6} /></span><div className="flex min-w-0 flex-1 flex-col gap-4"><h1 className="f-34 ph:!text-[28px]">Your eSIM is ready</h1><p className="t-15 font-medium break-words">Receipt and activation instructions sent to <strong>{order.email}</strong>.</p></div></section>
+    <div className="grid grid-cols-[1.12fr_1fr] items-start gap-20 ph:grid-cols-1"><div className="flex min-w-0 flex-col gap-18">
+      <SimCard country={where(order)} data={p.data} days={days(p.validity)} z={p.data.length > 7 ? 44 : 60} cut={56} top={<Badge tone="onnavy" icon="check">Activated</Badge>} right={asked === 'loading' ? <span role="status" aria-label="Loading the QR code" className="block size-232 flex-none animate-pulse r-16 bg-nline ph:mx-auto" /> : qr ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={qr} alt="eSIM QR code" width={232} height={232} className="block size-232 flex-none r-16 bg-white object-contain p-14 ph:mx-auto" /> : <span className="flex size-232 flex-none flex-col items-center justify-center gap-8 r-20 bg-navy2 p-20 text-center ph:mx-auto"><Icon name="qr-code" size={34} /><span className="t-15 font-semibold">QR unavailable</span><span className="t-13 text-nm">{code ? 'Use the activation code below, or contact support.' : 'Try again, or contact support.'}</span>{!code && <Btn kind="white" onClick={() => void loadInstall()}>Try again</Btn>}</span>}
+        foot={<div className="flex flex-col gap-14"><span className="flex items-start gap-10 leading-[1.5]"><Icon name="wifi" size={18} className="mt-1 text-nleaf" /><span>Scan with your phone’s camera, then follow the prompt. Make sure the device is on Wi-Fi first.</span></span>{platform === 'ios' && instructions?.appleInstallUrl && <a href={instructions.appleInstallUrl} className="flex min-h-52 items-center justify-center gap-10 rounded-full bg-surface t-16 font-semibold text-fg print:hidden"><Icon name="smartphone" size={20} />Install on this iPhone</a>}{code && <ActivationCode code={code} />}{iccid && <span className="flex flex-wrap justify-between gap-10"><span>ICCID</span><span className="mono-13 text-onn">…{iccid.slice(-10)}</span></span>}</div>} />
       {usage?.data?.data ? <UsageCard usage={usage} onRefresh={fetchUsage} /> : null}
-
-      {/* QR + install instructions */}
-      <InstallCard instructions={instructions} />
-
-      {/* Top-up CTA */}
-      {iccid ? (
-        <Link
-          href={`/orders/${order.id}/topup${accessToken ? `?t=${encodeURIComponent(accessToken)}` : ''}`}
-          className="block rounded-3xl bg-ink-900 text-white p-5 hover:bg-ink-800 transition group">
-          <div className="flex items-center justify-between">
-            <div>
-              <div className="text-xs font-bold uppercase tracking-widest text-white/60">
-                Running low?
-              </div>
-              <div className="mt-1 text-xl font-extrabold">Top up this eSIM</div>
-              <div className="text-sm text-white/70 mt-0.5">
-                Add more data without reinstalling.
-              </div>
-            </div>
-            <ArrowRight className="h-5 w-5 group-hover:translate-x-1 transition" />
-          </div>
-        </Link>
-      ) : null}
-    </div>
-  );
+      {iccid ? <section className="flex items-center justify-between gap-18 r-28 bg-leaf p-24 text-onleaf print:hidden ph:flex-col ph:items-stretch"><div className="flex flex-col gap-4"><span className="t-14 font-semibold">Running low?</span><h2 className="f-26">Top up this eSIM</h2><span className="t-15 font-medium">Add more data without reinstalling.</span></div><Btn kind="navy" h={54} after="arrow-right" href={`/orders/${order.id}/topup${accessToken ? `?t=${encodeURIComponent(accessToken)}` : ''}`}>Top up</Btn></section> : null}</div>
+    <div className="flex min-w-0 flex-col gap-18"><InstallCard device={device} platform={platform} setPlatform={setPlatform} />
+      <Card pad={24}><h2 className="mb-10 f-22">Order details</h2><KV items={[['Order reference', <span key="r" className="mono-13 break-all">{order.id}</span>], ['Destination', where(order)], ['Plan', `${p.data}, ${days(p.validity)}`], p.operatorName ? ['Network', p.operatorName] : null, ['Fair use', p.hasFairUsagePolicy && p.fairUsagePolicy ? p.fairUsagePolicy : 'No limit on this plan'], ['Activation', p.activationPolicy === 'purchase' ? 'When the eSIM is bought' : p.activationPolicy && p.activationPolicy !== 'first-usage' ? p.activationPolicy : 'When data is first used'], ['Bought', day(order.createdAt)], ['Total paid', fmtPrice(order.retailPrice, order.currency)]]} /><Btn kind="line" icon="printer" className="mt-10 self-start print:hidden" onClick={() => window.print()}>Print receipt</Btn></Card>
+      <Card pad={24} className="gap-12 print:hidden"><h2 className="f-22">Something wrong?</h2><P>Tell us what happened, with your order reference, and we’ll look at it. What can be refunded is in the <Link href="/refund-policy" className="font-semibold text-ink underline">Refund Policy</Link>.</P><div className="flex flex-wrap gap-10"><Btn kind="leaf" icon="whatsapp" href={wa(`I need help with eSIM order ${order.id}`)} target="_blank">Chat on WhatsApp</Btn><Btn kind="line" icon="mail" href={`${MAIL}?subject=${encodeURIComponent(`eSIM order ${order.id}`)}`}>Email us</Btn></div></Card></div></div></>;
 };
 
 // ── Live usage ────────────────────────────────────────────────
@@ -469,233 +243,29 @@ const UsageCard: React.FC<{
     setRefreshing(true);
     try { await onRefresh(); } finally { setRefreshing(false); }
   };
-
-  return (
-    <div className="rounded-3xl bg-white border border-ink-100 shadow-soft p-6">
-      <div className="flex items-center justify-between mb-4">
-        <div className="flex items-center gap-2">
-          <span className="grid place-items-center w-9 h-9 rounded-2xl bg-brand-50 text-brand-700">
-            <Activity className="h-4.5 w-4.5" />
-          </span>
-          <h2 className="font-bold tracking-tight">Live usage</h2>
-        </div>
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={click}
-            disabled={refreshing}
-            aria-label="Refresh usage"
-            className="grid place-items-center w-7 h-7 rounded-full hover:bg-ink-100 disabled:opacity-50 transition">
-            <RotateCcw className={cn('h-3.5 w-3.5 text-ink-500', refreshing && 'animate-spin')} />
-          </button>
-          <span className={cn(
-            'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-semibold border',
-            u.status === 'ACTIVE'
-              ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
-              : 'bg-ink-50 border-ink-200 text-ink-600',
-          )}>
-            {u.status}
-          </span>
-        </div>
-      </div>
-      <div className="grid grid-cols-2 gap-4 mb-4">
-        <div>
-          <div className="text-xs uppercase tracking-wider text-ink-500 font-semibold">Data left</div>
-          <div className="text-2xl font-extrabold tracking-tight">
-            {u.is_unlimited ? '∞' : fmtMb(u.remaining)}
-          </div>
-          {!u.is_unlimited ? (
-            <div className="text-xs text-ink-400 mt-0.5">of {fmtMb(u.total)}</div>
-          ) : null}
-        </div>
-        <div>
-          <div className="text-xs uppercase tracking-wider text-ink-500 font-semibold">Expires</div>
-          <div className="text-2xl font-extrabold tracking-tight">
-            {daysLeft != null ? `${daysLeft}d` : '—'}
-          </div>
-          <div className="text-xs text-ink-400 mt-0.5">
-            {u.expired_at ? new Date(u.expired_at).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : ''}
-          </div>
-        </div>
-      </div>
-      {!u.is_unlimited && u.total > 0 ? (
-        <div className="h-2 rounded-full bg-ink-100 overflow-hidden">
-          <div
-            className={cn(
-              'h-full rounded-full transition-all',
-              pct < 75 ? 'bg-emerald-500' : pct < 90 ? 'bg-amber-500' : 'bg-red-500',
-            )}
-            style={{ width: `${pct}%` }}
-          />
-        </div>
-      ) : null}
-    </div>
-  );
+  const word = u.status.replace(/_/g, ' ').toLowerCase().replace(/^./, (x) => x.toUpperCase());
+  return <Card pad={24} className="gap-14"><div className="flex items-center justify-between gap-10"><h2 className="f-22">Live usage</h2><Badge tone={u.status === 'ACTIVE' ? 'green' : 'grey'} dot>{word}</Badge></div>
+    <div className="flex items-end justify-between gap-12"><span className="flex flex-col gap-2"><span className="t-14 font-medium text-muted">Data left</span><span className="f-40 leading-none">{u.is_unlimited ? 'Unlimited' : fmtMb(u.remaining)}</span></span>{!u.is_unlimited && <span className="t-14 font-medium text-muted">of {fmtMb(u.total)}</span>}</div>
+    {!u.is_unlimited && u.total > 0 ? <div role="img" aria-label={`${pct}% used`} className="h-10 overflow-hidden rounded-full bg-fill"><span className={clsx('block h-full rounded-full', pct < 75 ? 'bg-green' : pct < 90 ? 'bg-warn' : 'bg-danger')} style={{ width: `${pct}%` }} /></div> : null}
+    <div className="flex flex-wrap items-center justify-between gap-12 border-t border-line pt-12"><span className="flex flex-col gap-2"><span className="t-13 font-medium text-muted">Expires</span><span className="t-15 font-semibold">{daysLeft != null ? `In ${days(daysLeft)}, ${day(u.expired_at)}` : 'Not known yet'}</span></span><Btn kind="soft" icon="refresh-cw" busy={refreshing} onClick={() => void click()} className="print:hidden">Refresh usage</Btn></div></Card>;
 };
 
-// ── QR + steps ────────────────────────────────────────────────
-//
-// Drives the three-method install flow (QR, manual, network setup)
-// for the two platforms (iPhone, Android). Source of truth:
-//   • QR image — server-rendered base64 PNG from the LPA activation
-//     code, with `qrCodeUrl` (Airalo CDN) as a fallback.
-//   • Apple universal link — iOS 17.4+ one-tap install. We only show
-//     it on the iPhone tab; tapping skips the QR + manual steps.
-//   • Step lists — Airalo's localised payload, keyed by platform +
-//     method. If Airalo's payload is missing (instructions === null
-//     because their API was unreachable when we tried) we fall back
-//     to platform-specific generic steps so the user still has a
-//     path to activate.
+// ── Steps ─────────────────────────────────────────────────────
+// Three ways (QR, manual, network setup) for two kinds of phone. The network's own steps when they came with the order;
+// general ones when they did not, so there is always a path to activate.
 type Method = 'qr' | 'manual' | 'apn';
 type Platform = 'ios' | 'android';
+const METHODS: Array<{ value: Method; label: string }> = [{ value: 'qr', label: 'QR install' }, { value: 'manual', label: 'Manual' }, { value: 'apn', label: 'Network setup' }];
 
-const METHODS: Array<{ key: Method; label: string; icon: React.ReactNode }> = [
-  { key: 'qr', label: 'QR install', icon: <QrCode className="h-3.5 w-3.5" /> },
-  { key: 'manual', label: 'Manual', icon: <Settings className="h-3.5 w-3.5" /> },
-  { key: 'apn', label: 'Network setup', icon: <Wifi className="h-3.5 w-3.5" /> },
-];
-
-const InstallCard: React.FC<{ instructions: InstallInstructions | null }> = ({ instructions }) => {
-  const [platform, setPlatform] = useState<Platform>(() => detectPlatform());
-  const [method, setMethod] = useState<Method>('qr');
-
-  // Pull device steps from Airalo's payload. Airalo returns an array
-  // per platform; the first entry is the canonical set for the
-  // operator. If it's missing we fall back to FallbackSteps below.
-  const airaloPayload = instructions?.instructions?.data?.instructions;
-  const devices: DeviceInstructions[] = airaloPayload ? airaloPayload[platform] ?? [] : [];
-  const device = devices[0];
-  const steps = device ? stepsFor(device, method) : undefined;
-
-  // Activation code displayed on the manual + QR cards. Prefer the
-  // structured Airalo field if present, else the LPA string we
-  // built server-side from sm-dp+ + matching id.
-  const activationCode =
-    device?.installation_via_qr_code?.smdp_address_and_activation_code ??
-    instructions?.lpa ??
-    null;
-
-  const qrSrc = instructions?.qrCode ?? instructions?.qrCodeUrl ?? null;
-
-  return (
-    <div className="rounded-3xl bg-white border border-ink-100 shadow-soft p-5 sm:p-6">
-      {/* Header — section title + iPhone/Android pill */}
-      <div className="flex items-center justify-between flex-wrap gap-3 mb-5">
-        <div className="flex items-center gap-2">
-          <span className="grid place-items-center w-9 h-9 rounded-2xl bg-brand-50 text-brand-700">
-            <Smartphone className="h-4.5 w-4.5" />
-          </span>
-          <h2 className="font-bold tracking-tight text-lg">Install your eSIM</h2>
-        </div>
-        <div role="tablist" aria-label="Platform" className="inline-flex bg-ink-100 rounded-full p-1">
-          {(['ios', 'android'] as const).map(p => (
-            <button
-              key={p}
-              type="button"
-              role="tab"
-              aria-selected={platform === p}
-              onClick={() => setPlatform(p)}
-              className={cn(
-                'px-4 py-1.5 text-xs font-semibold rounded-full transition',
-                platform === p ? 'bg-white text-ink-900 shadow-sm' : 'text-ink-500 hover:text-ink-900',
-              )}>
-              {p === 'ios' ? 'iPhone' : 'Android'}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <div className="grid lg:grid-cols-[300px_1fr] gap-5 sm:gap-6">
-        {/* Left column — QR + activation code + iOS one-tap */}
-        <div className="space-y-3">
-          <div className="rounded-2xl bg-ink-50 border border-ink-100 p-4 flex flex-col items-center">
-            {qrSrc ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={qrSrc}
-                alt="eSIM QR code"
-                className="w-52 h-52 object-contain rounded-xl bg-white p-2"
-              />
-            ) : (
-              <div className="w-52 h-52 grid place-items-center text-xs text-ink-500 bg-white rounded-xl">
-                QR unavailable
-              </div>
-            )}
-            <p className="text-xs text-ink-600 mt-3 text-center leading-relaxed">
-              Scan with your phone&apos;s <strong>camera</strong>, then follow the prompt.
-              Make sure the device is on <strong>Wi-Fi</strong> first.
-            </p>
-          </div>
-
-          {/* iOS 17.4+ one-tap install — only renders on iPhone tab */}
-          {platform === 'ios' && instructions?.appleInstallUrl ? (
-            <a
-              href={instructions.appleInstallUrl}
-              className="flex items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-ink-900 text-white text-sm font-semibold hover:bg-ink-800 transition">
-              <span className="flex items-center gap-2">
-                <Apple className="h-4 w-4" />
-                Install on this iPhone
-              </span>
-              <ArrowRight className="h-4 w-4" />
-            </a>
-          ) : null}
-
-          {/* Activation code — collapsible so the QR stays the hero */}
-          {activationCode ? <ActivationCode code={activationCode} /> : null}
-        </div>
-
-        {/* Right column — method tabs + steps */}
-        <div>
-          <div role="tablist" aria-label="Install method" className="flex flex-wrap gap-1.5 mb-4">
-            {METHODS.map(t => (
-              <button
-                key={t.key}
-                type="button"
-                role="tab"
-                aria-selected={method === t.key}
-                onClick={() => setMethod(t.key)}
-                className={cn(
-                  'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition',
-                  method === t.key
-                    ? 'bg-ink-900 text-white border-ink-900 shadow-sm'
-                    : 'bg-white text-ink-600 border-ink-200 hover:border-ink-400 hover:text-ink-900',
-                )}>
-                {t.icon}
-                {t.label}
-              </button>
-            ))}
-          </div>
-
-          {steps && Object.keys(steps).length > 0 ? (
-            <StepsList steps={steps} />
-          ) : (
-            <FallbackSteps platform={platform} method={method} />
-          )}
-
-          {/* APN extras — when on Network setup, render the carrier's
-              APN value so users can copy/paste into Settings. */}
-          {method === 'apn' && device?.network_setup?.apn_value ? (
-            <div className="mt-4 rounded-2xl bg-brand-50 border border-brand-100 p-4">
-              <div className="text-[11px] uppercase tracking-widest font-bold text-brand-700">APN</div>
-              <code className="block mt-1 font-mono text-sm text-ink-900 break-all">
-                {device.network_setup.apn_value}
-              </code>
-              {device.network_setup.apn_type ? (
-                <div className="text-xs text-ink-600 mt-1">
-                  Type: <span className="font-semibold">{device.network_setup.apn_type}</span>
-                </div>
-              ) : null}
-            </div>
-          ) : null}
-        </div>
-      </div>
-    </div>
-  );
+const InstallCard = ({ device, platform, setPlatform }: { device: DeviceInstructions | undefined; platform: Platform; setPlatform: (p: Platform) => void }) => {
+  const [method, setMethod] = useState<Method>('qr'); const steps = device ? stepsFor(device, method) : undefined; const net = device?.network_setup;
+  const list: ReactNode[] = steps && Object.keys(steps).length > 0 ? Object.entries(steps).sort(([a], [b]) => Number(a) - Number(b)).map(([, t]) => t) : FALLBACK_STEPS[platform][method];
+  return <Card pad={24} className="gap-18"><div className="flex flex-wrap items-center justify-between gap-14"><h2 className="f-26">Install your eSIM</h2><Seg<Platform> label="Your phone" value={platform} onChange={setPlatform} items={[{ value: 'ios', label: 'iPhone' }, { value: 'android', label: 'Android' }]} className="ph:w-full" /></div>
+    <div role="group" aria-label="How to install" className="flex gap-4 border-b border-line">{METHODS.map((m) => <button key={m.value} type="button" aria-pressed={m.value === method} onClick={() => setMethod(m.value)} className={clsx('-mb-1 flex min-h-44 items-center border-b-3 px-12 t-14 font-semibold whitespace-nowrap', m.value === method ? 'border-primary text-ink' : 'border-transparent text-muted hover:text-fg')}>{m.label}</button>)}</div>
+    <Nums items={list} />
+    {method === 'apn' && net?.apn_value ? <div className="flex flex-wrap gap-24 r-18 bg-fill p-16"><span className="flex flex-col gap-2"><span className="t-13 font-medium text-muted">APN</span><span className="mono-16 break-all">{net.apn_value}</span></span>{net.apn_type && <span className="flex flex-col gap-2"><span className="t-13 font-medium text-muted">Type</span><span className="t-15 font-semibold">{net.apn_type}</span></span>}</div> : null}</Card>;
 };
 
-// Activation code panel — collapsible, with a one-tap copy button.
-// Used for both the LPA string (QR install fallback) and the
-// sm-dp+ + matching id pair (manual install path).
 const ActivationCode: React.FC<{ code: string }> = ({ code }) => {
   const [copied, setCopied] = useState(false);
   const onCopy = async () => {
@@ -707,120 +277,21 @@ const ActivationCode: React.FC<{ code: string }> = ({ code }) => {
       /* clipboard blocked — user can still long-press to copy */
     }
   };
-  return (
-    <details className="rounded-2xl bg-white border border-ink-100 group">
-      <summary className="cursor-pointer list-none px-4 py-3 flex items-center justify-between text-xs font-semibold text-ink-700 hover:text-ink-900">
-        <span>Activation code (for manual install)</span>
-        <span className="text-ink-400 group-open:rotate-180 transition">⌄</span>
-      </summary>
-      <div className="px-4 pb-3 -mt-1">
-        <code className="block break-all rounded-lg bg-ink-50 border border-ink-100 px-3 py-2 font-mono text-[11px] text-ink-900">
-          {code}
-        </code>
-        <button
-          type="button"
-          onClick={onCopy}
-          className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-ink-700 hover:text-ink-900">
-          {copied ? (
-            <>
-              <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
-              Copied
-            </>
-          ) : (
-            <>
-              <Copy className="h-3.5 w-3.5" />
-              Copy code
-            </>
-          )}
-        </button>
-      </div>
-    </details>
-  );
+  return <details className="group r-20 bg-white/7 px-16"><summary className="flex min-h-52 cursor-pointer items-center justify-between gap-12 t-15 font-semibold text-onn">Activation code, for manual install<Icon name="chevron-down" size={18} className="transition-transform group-open:rotate-180" /></summary><div className="flex items-center justify-between gap-12 pb-16 ph:flex-col ph:items-stretch"><span className="mono-13 min-w-0 leading-[1.5] break-all text-onn select-all">{code}</span><Btn kind={copied ? 'leaf' : 'white'} icon={copied ? 'check' : 'copy'} onClick={() => void onCopy()} className="print:hidden"><span aria-live="polite">{copied ? 'Copied' : 'Copy code'}</span></Btn></div></details>;
 };
 
-// Renders Airalo's numeric step map sorted by key. The parent gates
-// rendering on non-empty steps so the empty-list fallback lives upstream.
-const StepsList: React.FC<{ steps: Record<string, string> }> = ({ steps }) => {
-  const entries = Object.entries(steps).sort(([a], [b]) => Number(a) - Number(b));
-  return (
-    <ol className="space-y-2.5">
-      {entries.map(([n, text]) => (
-        <li key={n} className="flex gap-3 text-sm">
-          <span className="flex-shrink-0 grid place-items-center w-6 h-6 rounded-full bg-ink-900 text-white text-xs font-bold">
-            {n}
-          </span>
-          <span className="text-ink-700 leading-snug">{text}</span>
-        </li>
-      ))}
-    </ol>
-  );
-};
-
-// Used when Airalo's localised payload is missing OR when their steps
-// map for the selected method is empty. We hand-roll iPhone vs Android
-// variants per method so a customer who lands on Manual or Network
-// setup never sees an empty pane.
+// Used when the network's own steps are missing, or empty for the chosen way: a customer never sees an empty pane.
 const FALLBACK_STEPS: Record<Platform, Record<Method, string[]>> = {
   ios: {
-    qr: [
-      'Open Settings → Cellular (or Mobile Data).',
-      'Tap "Add eSIM" → "Use QR Code".',
-      "Scan the QR code on the left with your phone's camera.",
-      'Label the new plan, e.g. "Travel eSIM".',
-      'After landing, enable Data Roaming on this plan.',
-    ],
-    manual: [
-      'Open Settings → Cellular → Add eSIM → Enter Details Manually.',
-      'Tap "Show activation code" on the left and copy it.',
-      'Paste it as the SM-DP+ address + activation code.',
-      'Confirm the plan details, then label it.',
-      'Enable Data Roaming when you arrive.',
-    ],
-    apn: [
-      'Settings → Cellular → choose the travel eSIM line.',
-      'Tap "Cellular Data Network".',
-      'Enter the APN value shown below in the APN field.',
-      'Toggle the line on and enable Data Roaming.',
-    ],
+    qr: ["Open Settings, then Cellular (or Mobile Data).", "Tap Add eSIM, then Use QR Code.", "Scan the QR code on this page with your phone’s camera.", "Label the new plan, for example Travel eSIM.", "After landing, enable Data Roaming on this plan."],
+    manual: ["Open Settings, then Cellular, Add eSIM and Enter Details Manually.", "Copy the activation code on this page.", "Paste it as the SM-DP+ address and activation code.", "Confirm the plan details, then label it.", "Enable Data Roaming when you arrive."],
+    apn: ["Open Settings, then Cellular, and choose the travel eSIM line.", "Tap Cellular Data Network.", "Enter the APN value shown below in the APN field.", "Toggle the line on and enable Data Roaming."],
   },
   android: {
-    qr: [
-      'Open Settings → Network & Internet → SIMs (or Mobile Network).',
-      'Tap "Add eSIM" or "Download a SIM instead".',
-      "Scan the QR code on the left with your phone's camera.",
-      'Confirm the plan and give it a label.',
-      'Enable Roaming on the new plan after you land.',
-    ],
-    manual: [
-      'Settings → Network & Internet → SIMs → Add eSIM.',
-      'Choose "Enter manually" (label varies by manufacturer).',
-      'Paste the activation code shown on the left.',
-      'Confirm and label the plan.',
-      'Enable Roaming on this line when abroad.',
-    ],
-    apn: [
-      'Settings → Network & Internet → SIMs → choose the travel eSIM.',
-      'Tap "Access Point Names" → "+" to add a new APN.',
-      'Use the APN value shown below; leave other fields blank.',
-      'Save → set the new APN as active.',
-    ],
+    qr: ["Open Settings, then Network and Internet, then SIMs (or Mobile Network).", "Tap Add eSIM, or Download a SIM instead.", "Scan the QR code on this page with your phone’s camera.", "Confirm the plan and give it a label.", "Enable Roaming on the new plan after you land."],
+    manual: ["Open Settings, then Network and Internet, SIMs and Add eSIM.", "Choose Enter manually. The label varies by manufacturer.", "Paste the activation code shown on this page.", "Confirm and label the plan.", "Enable Roaming on this line when abroad."],
+    apn: ["Open Settings, then Network and Internet, SIMs, and choose the travel eSIM.", "Tap Access Point Names, then + to add a new APN.", "Use the APN value shown below and leave other fields blank.", "Save, then set the new APN as active."],
   },
-};
-
-const FallbackSteps: React.FC<{ platform: Platform; method: Method }> = ({ platform, method }) => {
-  const list = FALLBACK_STEPS[platform][method];
-  return (
-    <ol className="space-y-2.5 text-sm text-ink-700">
-      {list.map((text, i) => (
-        <li key={i} className="flex gap-3">
-          <span className="flex-shrink-0 grid place-items-center w-6 h-6 rounded-full bg-ink-900 text-white text-xs font-bold">
-            {i + 1}
-          </span>
-          <span className="leading-snug">{text}</span>
-        </li>
-      ))}
-    </ol>
-  );
 };
 
 // ── Helpers ───────────────────────────────────────────────────

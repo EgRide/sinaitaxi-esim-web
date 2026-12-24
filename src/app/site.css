@@ -1,0 +1,359 @@
+/* The website's look. ⚠️ The dashboard has its own sheet (admin.css) and is not read here: the two never load together. */
+@import 'tailwindcss' source('../');
+@source not './(admin)';
+@source not './(admin-auth)';
+@source not './admin.css';
+
+/* The approved design's tokens. Sizes are in pixels, as in the drawings: p-20 is 20px, t-14 is 14px text, r-20 is a 20px corner. */
+:root {
+  color-scheme: light;
+  --bg: #f3f6fc;
+  --hero: #e6edfc;
+  --surface: #ffffff;
+  --fill: #f3f6fb;
+  --line: #e3e8f2;
+  --ctrl: #7c879f;
+  --inp: #f3f6fb;
+  --iline: #cdd7ea;
+  --fg: #111827;
+  --muted: #4b5563;
+  --soft: #5f6778;
+  --primary: #2f5bea;
+  --onp: #ffffff;
+  --ink: #2347c8;
+  --psoft: #e4ebfd;
+  --leaf: #9fd3a0;
+  --onleaf: #0b1533;
+  --lsoft: #e3f3e3;
+  --green: #1f7a35;
+  --navy: #0b1533;
+  --navy2: #16224a;
+  --nline: #2a3a6e;
+  --onn: #ffffff;
+  --nm: #b7c2de;
+  --nleaf: #9fd3a0;
+  --nglow: #2a429a;
+  --warn: #8a5300;
+  --wsoft: #fdf0d5;
+  --danger: #b42318;
+  --dsoft: #fde8e6;
+  --white: #ffffff;
+  --scrim: rgba(11,21,51,.58);
+  --glow: rgba(159,211,160,.55);
+  --sh: 0 20px 44px -22px rgba(27,42,92,.30);
+  --shs: 0 8px 22px -14px rgba(27,42,92,.28);
+  --shp: 0 14px 26px -12px rgba(47,91,234,.62);
+  --land: #e9eef7;
+  --land2: #dfe7f3;
+  --sea: #c9dbfb;
+  --road: #ffffff;
+  --park: #d3ead3;
+  --mlabel: #5f6778;
+  --globe: rgba(47,91,234,.17);
+  --arc: #9db4f6;
+  --gfill: #ffffff;
+  --gfill2: #e4ebfd;
+  --ghost: #ffffff;
+  --cb: #2f5bea;
+  --cb2: #2347c8;
+  --cg: #0b1533;
+  --ct: #111827;
+  --cr: #d7deeb;
+  --cl: #ffe9a8;
+  --ctl: #f05252;
+  --cs: rgba(17,24,39,.16);
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #0b1020;
+  --hero: #192449;
+  --surface: #131c33;
+  --fill: #1b2644;
+  --line: #24314f;
+  --ctrl: #66749a;
+  --inp: #1b2644;
+  --iline: #34426b;
+  --fg: #f3f6fc;
+  --muted: #b4bdd0;
+  --soft: #94a0b8;
+  --primary: #6b8bff;
+  --onp: #0b1020;
+  --ink: #9db2ff;
+  --psoft: #1b2650;
+  --leaf: #2f6b45;
+  --onleaf: #e8f7e9;
+  --lsoft: #14301f;
+  --green: #6fd17c;
+  --navy: #17234a;
+  --navy2: #22315f;
+  --nline: #34457d;
+  --onn: #f3f6fc;
+  --nm: #b7c2de;
+  --nleaf: #8fd39a;
+  --nglow: #31479a;
+  --warn: #f5c063;
+  --wsoft: #33260c;
+  --danger: #ff9d92;
+  --dsoft: #3a1714;
+  --white: #ffffff;
+  --scrim: rgba(4,7,16,.68);
+  --glow: rgba(47,107,69,.55);
+  --sh: 0 22px 44px -20px rgba(0,0,0,.7);
+  --shs: 0 8px 22px -12px rgba(0,0,0,.55);
+  --shp: 0 14px 26px -12px rgba(107,139,255,.5);
+  --land: #16203a;
+  --land2: #1c2846;
+  --sea: #0d1c44;
+  --road: #2b3a60;
+  --park: #173524;
+  --mlabel: #94a0b8;
+  --globe: rgba(157,178,255,.2);
+  --arc: #4a62b8;
+  --gfill: #131c33;
+  --gfill2: #1b2650;
+  --ghost: #263462;
+  --cb: #6b8bff;
+  --cb2: #4e6fe6;
+  --cg: #0b1020;
+  --ct: #05080f;
+  --cr: #9db2ff;
+  --cl: #ffe9a8;
+  --ctl: #ff7a7a;
+  --cs: rgba(0,0,0,.45);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+  color-scheme: dark;
+  --bg: #0b1020;
+  --hero: #192449;
+  --surface: #131c33;
+  --fill: #1b2644;
+  --line: #24314f;
+  --ctrl: #66749a;
+  --inp: #1b2644;
+  --iline: #34426b;
+  --fg: #f3f6fc;
+  --muted: #b4bdd0;
+  --soft: #94a0b8;
+  --primary: #6b8bff;
+  --onp: #0b1020;
+  --ink: #9db2ff;
+  --psoft: #1b2650;
+  --leaf: #2f6b45;
+  --onleaf: #e8f7e9;
+  --lsoft: #14301f;
+  --green: #6fd17c;
+  --navy: #17234a;
+  --navy2: #22315f;
+  --nline: #34457d;
+  --onn: #f3f6fc;
+  --nm: #b7c2de;
+  --nleaf: #8fd39a;
+  --nglow: #31479a;
+  --warn: #f5c063;
+  --wsoft: #33260c;
+  --danger: #ff9d92;
+  --dsoft: #3a1714;
+  --white: #ffffff;
+  --scrim: rgba(4,7,16,.68);
+  --glow: rgba(47,107,69,.55);
+  --sh: 0 22px 44px -20px rgba(0,0,0,.7);
+  --shs: 0 8px 22px -12px rgba(0,0,0,.55);
+  --shp: 0 14px 26px -12px rgba(107,139,255,.5);
+  --land: #16203a;
+  --land2: #1c2846;
+  --sea: #0d1c44;
+  --road: #2b3a60;
+  --park: #173524;
+  --mlabel: #94a0b8;
+  --globe: rgba(157,178,255,.2);
+  --arc: #4a62b8;
+  --gfill: #131c33;
+  --gfill2: #1b2650;
+  --ghost: #263462;
+  --cb: #6b8bff;
+  --cb2: #4e6fe6;
+  --cg: #0b1020;
+  --ct: #05080f;
+  --cr: #9db2ff;
+  --cl: #ffe9a8;
+  --ctl: #ff7a7a;
+  --cs: rgba(0,0,0,.45);
+  }
+}
+
+@theme {
+  --spacing: 1px;
+  --color-*: initial;
+  --font-sans: var(--f-inter), system-ui, sans-serif;
+  --font-serif: var(--f-fraunces), Georgia, serif;
+  --font-mono: var(--f-mono), ui-monospace, monospace;
+  --shadow-lg: var(--sh);
+  --shadow-sm: var(--shs);
+  --shadow-btn: var(--shp);
+}
+@theme inline {
+  --color-hero: var(--hero);
+  --color-surface: var(--surface);
+  --color-fill: var(--fill);
+  --color-line: var(--line);
+  --color-ctrl: var(--ctrl);
+  --color-inp: var(--inp);
+  --color-iline: var(--iline);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-soft: var(--soft);
+  --color-primary: var(--primary);
+  --color-onp: var(--onp);
+  --color-ink: var(--ink);
+  --color-psoft: var(--psoft);
+  --color-leaf: var(--leaf);
+  --color-onleaf: var(--onleaf);
+  --color-lsoft: var(--lsoft);
+  --color-green: var(--green);
+  --color-navy: var(--navy);
+  --color-navy2: var(--navy2);
+  --color-nline: var(--nline);
+  --color-onn: var(--onn);
+  --color-nm: var(--nm);
+  --color-nleaf: var(--nleaf);
+  --color-nglow: var(--nglow);
+  --color-warn: var(--warn);
+  --color-wsoft: var(--wsoft);
+  --color-danger: var(--danger);
+  --color-dsoft: var(--dsoft);
+  --color-white: var(--white);
+  --color-scrim: var(--scrim);
+  --color-glow: var(--glow);
+  --color-land: var(--land);
+  --color-land2: var(--land2);
+  --color-sea: var(--sea);
+  --color-road: var(--road);
+  --color-park: var(--park);
+  --color-mlabel: var(--mlabel);
+  --color-globe: var(--globe);
+  --color-arc: var(--arc);
+  --color-gfill: var(--gfill);
+  --color-gfill2: var(--gfill2);
+  --color-ghost: var(--ghost);
+  --color-cb: var(--cb);
+  --color-cb2: var(--cb2);
+  --color-cg: var(--cg);
+  --color-ct: var(--ct);
+  --color-cr: var(--cr);
+  --color-cl: var(--cl);
+  --color-ctl: var(--ctl);
+  --color-cs: var(--cs);
+  --color-page: var(--bg);
+  --color-transparent: transparent;
+  --color-current: currentColor;
+}
+
+/* Phone rules, at the design's 760px. The dashboards hide their side menu below 1024px, so a page inside is never squeezed under it. */
+@custom-variant ph (@media (width < 760px));
+@custom-variant desk (@media (width >= 760px));
+@custom-variant wide (@media (width >= 1024px));
+
+@utility t-* {
+  font-size: calc(--value(integer) * 1px);
+}
+/* Headline face. */
+@utility f-* {
+  font-family: var(--font-serif);
+  font-weight: 800;
+  font-size: calc(--value(integer) * 1px);
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+}
+/* References, plates, codes. */
+@utility mono-* {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: calc(--value(integer) * 1px);
+  letter-spacing: 0.01em;
+}
+@utility r-* {
+  border-radius: calc(--value(integer) * 1px);
+}
+@utility navy-bg {
+  background: radial-gradient(420px 360px at 85% -6%, var(--nglow), var(--navy) 78%);
+  color: var(--onn);
+}
+@utility no-bar {
+  scrollbar-width: none;
+}
+
+@layer base {
+  * { border-color: var(--line); }
+  html { -webkit-text-size-adjust: 100%; scroll-padding-top: 90px; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font-sans); font-size: 15px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+  h1, h2, h3, h4, p, dl, dd, ol, ul, figure { margin: 0; padding: 0; }
+  ol, ul { list-style: none; }
+  button { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  a { color: inherit; text-decoration: none; }
+  em { color: var(--primary); }
+  input, select, textarea { font: inherit; color: inherit; }
+  ::placeholder { color: var(--soft); opacity: 1; }
+  :focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+  [hidden] { display: none !important; }
+  dialog { color: inherit; }
+  dialog::backdrop { background: var(--scrim); }
+  summary::-webkit-details-marker { display: none; }
+  .on-navy :focus-visible { outline-color: var(--nleaf); }
+}
+@layer components {
+  /* The logo has one drawing for light pages and one for dark pages. */
+  .logo-dark { display: none; }
+  :root[data-theme='dark'] .logo-auto .logo-light { display: none; }
+  :root[data-theme='dark'] .logo-auto .logo-dark { display: block; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme='light']) .logo-auto .logo-light { display: none; }
+    :root:not([data-theme='light']) .logo-auto .logo-dark { display: block; }
+  }
+  .logo-navy .logo-light { display: none; }
+  .logo-navy .logo-dark { display: block; }
+
+  /* Tables become cards on a phone: each cell carries its column's name in data-label. */
+  @media (width < 760px) {
+    .as-cards { min-width: 0 !important; }
+    .as-cards thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .as-cards, .as-cards tbody, .as-cards tr, .as-cards td { display: block; width: auto; }
+    .as-cards tr { padding: 14px 16px; }
+    .as-cards td { display: flex; justify-content: space-between; gap: 16px; padding: 6px 0 !important; text-align: right !important; border: 0; }
+    .as-cards td::before { content: attr(data-label); color: var(--muted); font-weight: 400; text-align: left; flex: none; max-width: 45%; }
+    .as-cards td[data-label='']::before { content: none; }
+    .as-cards td[data-label=''] { justify-content: flex-end; }
+    .as-cards td:first-child { font-size: 15px; }
+    .as-cards td:empty { display: none; }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+@media print {
+  .no-print { display: none !important; }
+  body { background: #fff; }
+}
+
+/* The SIM card: one clipped corner. */
+@utility clip-* {
+  clip-path: polygon(0 0, calc(100% - --value(integer) * 1px) 0, 100% calc(--value(integer) * 1px), 100% 100%, 0 100%);
+}
+
+/* Long legal text: written as plain headings, paragraphs and lists. */
+@layer components {
+  .prose-legal { max-width: 720px; font-size: 16px; line-height: 1.65; color: var(--muted); }
+  .prose-legal section { border-top: 1px solid var(--line); padding-top: 22px; margin-bottom: 30px; scroll-margin-top: 90px; }
+  .prose-legal section:first-child { border: 0; }
+  .prose-legal #summary { background: var(--lsoft); border-radius: 26px; padding: 24px; }
+  .prose-legal h2 { font-family: var(--font-serif); font-weight: 800; font-size: 24px; line-height: 1.2; letter-spacing: -.02em; color: var(--fg); margin-bottom: 10px; }
+  .prose-legal h3 { font-weight: 700; font-size: 17px; color: var(--fg); margin: 18px 0 6px; }
+  .prose-legal p { margin-bottom: 14px; }
+  .prose-legal strong { color: var(--fg); }
+  .prose-legal em { color: inherit; }
+  .prose-legal ul, .prose-legal ol { padding-left: 22px; margin-bottom: 14px; display: flex; flex-direction: column; gap: 8px; list-style: disc; }
+  .prose-legal ol { list-style: decimal; }
+  .prose-legal a { color: var(--ink); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+  .prose-legal code { font-family: var(--font-mono); font-size: 14px; background: var(--fill); padding: 1px 6px; border-radius: 6px; }
+}

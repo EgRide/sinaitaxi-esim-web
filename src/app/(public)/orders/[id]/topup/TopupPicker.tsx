@@ -6,12 +6,16 @@
 import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { loadStripe, type Stripe } from '@stripe/stripe-js';
-import { Elements, PaymentElement, useStripe, useElements } from '@stripe/react-stripe-js';
-import { Database, Clock, ChevronRight, ArrowLeft, ShieldCheck, Lock } from 'lucide-react';
-import { api, type TopupPackage } from '@/lib/api';
-import { cn } from '@/lib/cn';
+import { Elements, useStripe, useElements } from '@stripe/react-stripe-js';
+import clsx from 'clsx';
+import { said } from '@/buy/errors';
+import { PayBox, PolicyAgreement, cardLook } from '@/buy/pay';
+import { api, purchaseKey, type TopupPackage } from '@/lib/api';
 import { fmtPrice } from '@/lib/price';
-import { PolicyAgreement } from '@/app/(public)/destinations/[code]/CheckoutForm';
+import { topupCheckoutAction } from '@/lib/topup-actions';
+import { Lock, MiniSim, SimCard } from '@/site/parts';
+import { Problem } from '@/ui/client';
+import { Btn, Card, H3 } from '@/ui/kit';
 
 interface Props {
   orderId: string;
@@ -23,7 +27,11 @@ interface Props {
    * this the picker cannot buy anything.
    */
   accessToken?: string;
+  /** The eSIM this data goes to. */
+  plan: { country: string; data: string; validity: number; network: string | null };
 }
+const days = (n: number) => `${n} ${n === 1 ? 'day' : 'days'}`;
+const dataOf = (p: TopupPackage) => (p.isUnlimited ? 'Unlimited' : p.data);
 
 let _stripeP: Promise<Stripe | null> | null = null;
 const stripeP = () => {
@@ -35,8 +43,14 @@ const stripeP = () => {
   return _stripeP;
 };
 
-export const TopupPicker: React.FC<Props> = ({ orderId, packages, accessToken }) => {
-  const [selectedId, setSelectedId] = useState<string | null>(packages[0]?.id ?? null);
+export const TopupPicker: React.FC<Props> = ({ orderId, packages, accessToken, plan }) => {
+  // Order by price ascending — feels right for upsell context.
+  const sorted = useMemo(
+    () => [...packages].sort((a, b) => a.retailPrice - b.retailPrice),
+    [packages],
+  );
+  /* The first one on the screen, which is the cheapest. */
+  const [selectedId, setSelectedId] = useState<string | null>(sorted[0]?.id ?? null);
   const [clientSecret, setClientSecret] = useState<string | null>(null);
   const [topupId, setTopupId] = useState<string | null>(null);
   /** Returned once by the checkout; the receipt cannot open without it. */
@@ -47,12 +61,6 @@ export const TopupPicker: React.FC<Props> = ({ orderId, packages, accessToken })
   // accept Terms + Refund Policy before we hit /v1/topup-checkout.
   const [agreed, setAgreed] = useState(false);
 
-  // Order by price ascending — feels right for upsell context.
-  const sorted = useMemo(
-    () => [...packages].sort((a, b) => a.retailPrice - b.retailPrice),
-    [packages],
-  );
-
   const onChoose = async () => {
     if (!selectedId) return;
     if (!agreed) {
@@ -62,95 +70,34 @@ export const TopupPicker: React.FC<Props> = ({ orderId, packages, accessToken })
     setBusy(true);
     setError(null);
     try {
-      const res = await api.topupCheckout({ orderId, packageId: selectedId }, accessToken);
+      /* ⚠️ No key in the link means a signed-in customer: their session can only be read on the server, so the request
+         goes through topupCheckoutAction. Straight from the browser the service refuses it. */
+      const res = accessToken ? await api.topupCheckout({ orderId, packageId: selectedId }, accessToken) : await topupCheckoutAction({ orderId, packageId: selectedId, idempotencyKey: purchaseKey(['topup', orderId, selectedId]) });
+      if ('error' in res) { setError(res.error); return; }
       setClientSecret(res.clientSecret);
       setTopupId(res.topupId);
       /* Returned once; it is the only way into the top-up receipt. */
       setTopupToken(res.accessToken);
     } catch (err) {
-      setError((err as Error).message);
+      setError(said(err));
     } finally {
       setBusy(false);
     }
   };
 
-  if (clientSecret && topupId) {
-    return (
-      <div className="mt-8 rounded-3xl bg-white border border-ink-100 shadow-soft p-6">
-        <button
-          onClick={() => { setClientSecret(null); setTopupId(null); }}
-          className="text-sm text-ink-500 hover:text-ink-900 inline-flex items-center gap-1.5 mb-4">
-          <ArrowLeft className="h-3.5 w-3.5" />
-          Change package
-        </button>
-        <Elements
-          stripe={stripeP()}
-          options={{ clientSecret, appearance: { theme: 'stripe' } }}>
-          <PayStep topupId={topupId} topupToken={topupToken} parentToken={accessToken} />
-        </Elements>
-        <p className="mt-4 inline-flex items-center gap-1.5 text-xs text-ink-500">
-          <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
-          Stripe-secured · We never store card details
-        </p>
-      </div>
-    );
+  const chosen = sorted.find((p) => p.id === selectedId); const options = useMemo(() => (clientSecret ? { clientSecret, appearance: cardLook() } : undefined), [clientSecret]);
+  const sim = <SimCard country={plan.country} data={plan.data} days={days(plan.validity)} z={40} foot={plan.network ?? 'Your eSIM'} />;
+  const grid = 'grid grid-cols-[1.25fr_1fr] items-start gap-28 ph:grid-cols-1';
+
+  if (clientSecret && topupId && chosen) {
+    return <div className={grid}><Card pad={26} className="gap-16"><div className="flex items-center justify-between gap-12"><H3 z={24}>{dataOf(chosen)}, {days(chosen.validity)}</H3><Btn kind="line" onClick={() => { setClientSecret(null); setTopupId(null); }}>Change package</Btn></div>
+      <Elements key={clientSecret} stripe={stripeP()} options={options}><PayStep topupId={topupId} topupToken={topupToken} parentToken={accessToken} /></Elements></Card>{sim}</div>;
   }
 
-  return (
-    <div className="mt-8 space-y-3">
-      {sorted.map(pkg => (
-        <button
-          key={pkg.id}
-          onClick={() => setSelectedId(pkg.id)}
-          className={cn(
-            'w-full text-left rounded-3xl border bg-white p-5 transition',
-            'flex items-center justify-between gap-4',
-            selectedId === pkg.id
-              ? 'border-brand-500 ring-4 ring-brand-100 shadow-soft'
-              : 'border-ink-100 hover:border-ink-300',
-          )}>
-          <div className="min-w-0">
-            <div className="font-bold tracking-tight">{pkg.title}</div>
-            <ul className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-500">
-              <li className="inline-flex items-center gap-1">
-                <Database className="h-3.5 w-3.5" />
-                {pkg.isUnlimited ? 'Unlimited' : pkg.data}
-              </li>
-              <li className="inline-flex items-center gap-1">
-                <Clock className="h-3.5 w-3.5" />
-                {pkg.validity} days
-              </li>
-            </ul>
-            {pkg.shortInfo ? (
-              <p className="mt-1 text-xs text-ink-400 line-clamp-2">{pkg.shortInfo}</p>
-            ) : null}
-          </div>
-          <div className="text-right flex-shrink-0">
-            <div className="text-2xl font-extrabold tracking-tighter">
-              {fmtPrice(pkg.retailPrice, pkg.currency)}
-            </div>
-            <div className="text-xs text-brand-500 font-semibold inline-flex items-center gap-0.5">
-              {selectedId === pkg.id ? 'Selected' : 'Select'}
-              <ChevronRight className="h-3.5 w-3.5" />
-            </div>
-          </div>
-        </button>
-      ))}
-
-      {error ? (
-        <p className="text-xs text-red-700 bg-red-50 rounded-2xl px-4 py-3">{error}</p>
-      ) : null}
-
-      <PolicyAgreement agreed={agreed} onChange={setAgreed} />
-
-      <button
-        onClick={onChoose}
-        disabled={!selectedId || busy || !agreed}
-        className="w-full rounded-2xl bg-ink-900 text-white font-semibold py-3.5 hover:bg-ink-800 active:scale-[0.99] transition disabled:opacity-60 disabled:cursor-not-allowed">
-        {busy ? 'Preparing…' : 'Continue to payment'}
-      </button>
-    </div>
-  );
+  return <div className={grid}><fieldset className="min-w-0"><legend className="sr-only">Top-up packages</legend><div className="flex flex-col gap-12">{sorted.map(pkg => { const on = selectedId === pkg.id; return (
+    <label key={pkg.id} className={clsx('flex cursor-pointer items-center gap-16 r-26 border-2 p-14 has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary', on ? 'border-primary bg-psoft' : 'border-line bg-surface hover:border-ctrl')}><input type="radio" name="topup" value={pkg.id} checked={on} onChange={() => setSelectedId(pkg.id)} className="sr-only" /><MiniSim a={pkg.isUnlimited ? 'Unlimited' : `+${pkg.data}`} b={days(pkg.validity)} tone={on ? 'primary' : 'blue'} w={104} /><span className="flex min-w-0 flex-1 flex-col gap-3"><span className="t-16 font-bold">{dataOf(pkg)}, {days(pkg.validity)}</span>{(pkg.shortInfo || plan.network) && <span className="t-14 text-muted">{pkg.shortInfo ?? plan.network}</span>}<span className="mt-4 f-24">{fmtPrice(pkg.retailPrice, pkg.currency)}</span></span><span aria-hidden="true" className={clsx('flex size-24 flex-none items-center justify-center rounded-full border-2', on ? 'border-primary' : 'border-ctrl')}>{on && <span className="size-12 rounded-full bg-primary" />}</span></label>); })}</div></fieldset>
+    <div className="flex flex-col gap-16">{sim}<Card className="gap-16"><div className="flex items-end justify-between"><span className="t-16 font-bold">To pay</span><span className="f-30 leading-none">{chosen ? fmtPrice(chosen.retailPrice, chosen.currency) : ''}</span></div><PolicyAgreement agreed={agreed} onChange={(v) => { setAgreed(v); if (v) setError(null); }} />
+      <Btn h={54} full onClick={() => void onChoose()} busy={busy} icon={busy ? 'refresh-cw' : undefined} after={busy ? undefined : 'arrow-right'} disabled={!selectedId || busy || !agreed}>{busy ? 'Preparing…' : 'Continue to payment'}</Btn><Problem error={error} /><Lock /></Card></div></div>;
 };
 
 /**
@@ -197,19 +144,5 @@ const PayStep: React.FC<{
     router.push(receiptHref(topupId, topupToken, parentToken));
   };
 
-  return (
-    <form onSubmit={onPay} className="flex flex-col gap-4">
-      <PaymentElement />
-      {error ? (
-        <p className="text-xs text-red-700 bg-red-50 rounded-2xl px-4 py-3">{error}</p>
-      ) : null}
-      <button
-        type="submit"
-        disabled={!stripe || submitting}
-        className="rounded-2xl bg-ink-900 text-white font-semibold py-3.5 hover:bg-ink-800 active:scale-[0.99] transition disabled:opacity-60 disabled:cursor-wait inline-flex items-center justify-center gap-2">
-        <Lock className="h-4 w-4" />
-        {submitting ? 'Processing…' : 'Pay now'}
-      </button>
-    </form>
-  );
+  return <PayBox onPay={onPay} submitting={submitting} off={!stripe} error={error} label="Pay now" />;
 };

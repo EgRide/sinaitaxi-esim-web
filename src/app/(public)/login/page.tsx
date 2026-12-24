@@ -1,93 +1,34 @@
 import type { Metadata } from 'next';
+import clsx from 'clsx';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { Sparkles } from 'lucide-react';
 import { isCustomerSignedIn } from '@/lib/customer-auth';
+import { AuthFrame } from '@/site/AuthFrame';
+import { safeNext } from '@/site/safeNext';
+import { Notice, P } from '@/ui/kit';
+import { GoogleSignInButton } from './GoogleSignInButton';
 import { LoginForm } from './LoginForm';
 import { SignUpForm } from './SignUpForm';
-import { GoogleSignInButton } from './GoogleSignInButton';
 
 export const metadata: Metadata = {
   title: 'Sign in or create an account',
   description: 'Sign in to your Sinai Taxi account to buy an eSIM and manage your travel data plans.',
+  alternates: { canonical: '/login' },
 };
 
-type Params = Promise<{ next?: string; mode?: string }>;
+type Params = Promise<{ next?: string | string[]; mode?: string | string[]; email?: string | string[] }>;
 
 export default async function CustomerLoginPage({ searchParams }: { searchParams: Params }) {
   const sp = await searchParams;
   if (await isCustomerSignedIn()) redirect('/account');
-
-  const isSignUp = sp.mode === 'signup' || sp.mode === 'register';
-  const next = sp.next ?? '/account';
-
-  return (
-    <div className="min-h-screen bg-ink-50/40 grid place-items-center px-6 py-16">
-      <div className="w-full max-w-md">
-        <div className="bg-white rounded-3xl shadow-soft border border-ink-100 p-8">
-          <div className="flex items-center gap-3 mb-6">
-            <span className="grid place-items-center w-11 h-11 rounded-2xl bg-gradient-to-br from-brand-500 to-brand-700 shadow-glow text-white">
-              <Sparkles className="h-5 w-5" />
-            </span>
-            <div>
-              <h1 className="font-extrabold tracking-tight text-lg leading-tight">
-                Sinai<span className="text-brand-500">Taxi</span> eSIM
-              </h1>
-              <p className="text-xs text-ink-500 font-medium">Customer account</p>
-            </div>
-          </div>
-
-          {/* Tab switcher — server-rendered, swaps via query string so
-              the chosen tab survives form errors (useActionState
-              re-renders the same page). */}
-          <div role="tablist" aria-label="Auth mode" className="inline-flex bg-ink-100 rounded-full p-1 mb-6">
-            <Link
-              role="tab"
-              aria-selected={!isSignUp}
-              href={`/login?${new URLSearchParams({ next, mode: 'signin' }).toString()}`}
-              className={
-                'px-5 py-1.5 text-sm font-semibold rounded-full transition ' +
-                (!isSignUp ? 'bg-white text-ink-900 shadow-sm' : 'text-ink-500 hover:text-ink-900')
-              }>
-              Sign in
-            </Link>
-            <Link
-              role="tab"
-              aria-selected={isSignUp}
-              href={`/login?${new URLSearchParams({ next, mode: 'signup' }).toString()}`}
-              className={
-                'px-5 py-1.5 text-sm font-semibold rounded-full transition ' +
-                (isSignUp ? 'bg-white text-ink-900 shadow-sm' : 'text-ink-500 hover:text-ink-900')
-              }>
-              Sign up
-            </Link>
-          </div>
-
-          {isSignUp ? (
-            <>
-              <h2 className="text-2xl font-bold tracking-tight mb-1">Create your account</h2>
-              <p className="text-sm text-ink-500 mb-6">
-                Same login works on the Sinai Taxi app for rides.
-              </p>
-              <GoogleSignInButton next={next} />
-              <SignUpForm next={next} />
-            </>
-          ) : (
-            <>
-              <h2 className="text-2xl font-bold tracking-tight mb-1">Welcome back</h2>
-              <p className="text-sm text-ink-500 mb-6">
-                Same account as the Sinai Taxi mobile app.
-              </p>
-              <GoogleSignInButton next={next} />
-              <LoginForm next={next} />
-            </>
-          )}
-        </div>
-
-        <p className="text-center text-xs text-ink-400 mt-4">
-          <Link href="/" className="font-medium hover:text-ink-700">← Back to destinations</Link>
-        </p>
-      </div>
-    </div>
-  );
+  const isSignUp = sp.mode === 'signup' || sp.mode === 'register'; const next = safeNext(sp.next);
+  /* Set only by a sign-up that made the account but could not sign the customer in. */
+  const email = typeof sp.email === 'string' ? sp.email.slice(0, 200) : '';
+  const tab = (on: boolean, mode: string, name: string) => <Link href={`/login?${new URLSearchParams({ next, mode })}`} aria-current={on ? 'page' : undefined} className={clsx('flex min-h-44 flex-1 items-center justify-center rounded-full t-15 font-semibold', on ? 'bg-primary text-onp' : 'text-muted hover:text-fg')}>{name}</Link>;
+  return <AuthFrame title={isSignUp ? <>One account, <em>every trip</em></> : <>Welcome <em>back</em></>} sub={isSignUp ? 'Your eSIMs, rides and receipts in one place, on the site and in the app.' : 'Sign in to buy an eSIM, open your QR codes and top up.'}>
+    <nav aria-label="Sign in or sign up" className="flex gap-4 rounded-full bg-fill p-4">{tab(!isSignUp, 'signin', 'Sign in')}{tab(isSignUp, 'signup', 'Sign up')}</nav>
+    <div className="flex flex-col gap-4"><h2 className="f-28">{isSignUp ? 'Create your account' : 'Sign in'}</h2><P>{isSignUp ? 'Same login works on the Sinai Taxi app for rides.' : 'Same account as the Sinai Taxi mobile app.'}</P></div>
+    {!isSignUp && email && <Notice tone="green" icon="circle-check">Your account is ready. Sign in to continue. Your email is already filled in below.</Notice>}
+    <GoogleSignInButton next={next} />{isSignUp ? <SignUpForm next={next} /> : <LoginForm next={next} email={email} />}
+  </AuthFrame>;
 }

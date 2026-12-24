@@ -2,17 +2,19 @@
 // packages for the order's eSIM and renders them as a selection.
 // The actual checkout (Stripe Elements + payment) lives in the
 // client-side TopupPicker component.
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowLeft, Zap } from 'lucide-react';
 import { api } from '@/lib/api';
 import { customerToken } from '@/lib/customer-auth';
+import { HELP } from '@/site/info';
+import { Back, Wrap } from '@/site/parts';
+import { PRIVATE } from '@/site/private';
+import { Btn, Empty, P } from '@/ui/kit';
 import { TopupPicker } from './TopupPicker';
 
 type Params = Promise<{ id: string }>;
 type Search = Promise<{ t?: string }>;
 
-export const metadata = { title: 'Top up your eSIM' };
+export const metadata = { title: 'Top up your eSIM', ...PRIVATE };
 
 /**
  * ⚠️ AN ORDER ID IS NO LONGER ENOUGH TO OPEN THIS PAGE, and that is the
@@ -46,52 +48,13 @@ export default async function TopupPage({
   ]);
 
   if (!order) notFound();
+  const back = `/orders/${id}${t ? `?t=${encodeURIComponent(t)}` : ''}`;
   if (order.status !== 'fulfilled') {
     // Can't top up an eSIM that hasn't been provisioned yet.
-    return (
-      <section className="mx-auto max-w-2xl px-6 py-16">
-        <Link href={`/orders/${id}${t ? `?t=${encodeURIComponent(t)}` : ''}`} className="inline-flex items-center gap-2 text-sm text-ink-600 hover:text-ink-900">
-          <ArrowLeft className="h-4 w-4" /> Back to your order
-        </Link>
-        <div className="mt-6 rounded-3xl border border-amber-200 bg-amber-50 p-6">
-          <h1 className="text-xl font-bold text-amber-900">Not ready for top-up yet</h1>
-          <p className="text-sm text-amber-800 mt-2">
-            Your eSIM hasn't been activated. Once it's installed and
-            in use, this page will show the compatible top-up
-            packages.
-          </p>
-        </div>
-      </section>
-    );
+    return <Wrap className="flex flex-col gap-18 pt-20 pb-56"><Back href={back}>Back to your order</Back><Empty level={1} icon="smartphone" title="Not ready for top-up yet" action={<Btn kind="line" href={back}>Back to your order</Btn>}>Your eSIM hasn’t been activated. Once it’s installed and in use, this page will show the compatible top-up packages.</Empty></Wrap>;
   }
-
-  return (
-    <section className="mx-auto max-w-3xl px-6 py-10">
-      <Link href={`/orders/${id}${t ? `?t=${encodeURIComponent(t)}` : ''}`} className="inline-flex items-center gap-2 text-sm text-ink-600 hover:text-ink-900">
-        <ArrowLeft className="h-4 w-4" /> Back to your order
-      </Link>
-      <div className="mt-4 flex items-center gap-3">
-        <span className="grid place-items-center w-12 h-12 rounded-2xl bg-gradient-to-br from-brand-500 to-brand-700 shadow-glow text-white">
-          <Zap className="h-5 w-5" />
-        </span>
-        <div>
-          <h1 className="text-3xl font-extrabold tracking-tight">Top up your eSIM</h1>
-          <p className="text-sm text-ink-500">
-            Same eSIM, more data — no reinstall needed.
-          </p>
-        </div>
-      </div>
-
-      {!topups || topups.data.length === 0 ? (
-        <div className="mt-8 rounded-3xl border border-ink-100 bg-white p-8 text-center">
-          <p className="text-sm text-ink-600">
-            No top-up packages are available for this eSIM right now.
-            Please check back later or contact support.
-          </p>
-        </div>
-      ) : (
-        <TopupPicker orderId={id} accessToken={t} packages={topups.data} />
-      )}
-    </section>
-  );
+  const countries = order.package.countries ?? [];
+  return <Wrap className="flex flex-col gap-18 pt-20 pb-56"><Back href={back}>Back to your order</Back><div className="flex flex-col gap-8"><h1 className="f-48 ph:!text-[36px]">Top up your eSIM</h1><P className="t-17">Same eSIM, more data. No reinstall needed.</P></div>
+    {!topups || topups.data.length === 0 ? <Empty icon="card-sim" title="No packages right now" action={<Btn kind="line" href={HELP} target="_blank">Contact support</Btn>}>No top-up packages are available for this eSIM right now. Please check back later or contact support.</Empty>
+      : <TopupPicker orderId={id} accessToken={t} packages={topups.data} plan={{ country: countries.length === 1 ? countries[0]!.name : countries.length ? `${countries.length} countries` : 'Travel data', data: order.package.data, validity: order.package.validity, network: order.package.operatorName ?? null }} />}</Wrap>;
 }

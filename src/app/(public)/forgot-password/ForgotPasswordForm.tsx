@@ -6,95 +6,24 @@
 // success state is shown unconditionally on a 200 response —
 // PHP returns the same envelope whether the account exists or
 // not (to avoid user enumeration) so we mirror that.
-import Link from 'next/link';
-import { useActionState } from 'react';
-import { Mail, CheckCircle2 } from 'lucide-react';
+import { useActionState, useState } from 'react';
 import { forgetPasswordAction, type ForgetPasswordState } from '@/lib/customer-actions';
+import { Nums } from '@/site/parts';
+import { Problem } from '@/ui/client';
+import { Field } from '@/ui/form';
+import { Btn, Disc, P } from '@/ui/kit';
 
 const initial: ForgetPasswordState = {};
 
 export const ForgotPasswordForm: React.FC = () => {
   const [state, action, pending] = useActionState(forgetPasswordAction, initial);
 
-  if (state?.sent) {
-    return (
-      <div className="space-y-4">
-        <div className="rounded-2xl bg-emerald-50 border border-emerald-200 p-5 text-emerald-900">
-          <div className="flex items-start gap-3">
-            <CheckCircle2 className="h-5 w-5 mt-0.5 text-emerald-600 flex-shrink-0" />
-            <div>
-              <div className="font-bold">Check your inbox</div>
-              <p className="text-sm mt-1 leading-relaxed">
-                {state.email ? (
-                  <>If an account exists for <strong>{state.email}</strong>, we&apos;ve sent a link
-                  to reset your password.</>
-                ) : (
-                  <>We&apos;ve sent you a link to reset your password if an account exists for that email.</>
-                )}
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <div className="rounded-2xl border border-ink-100 bg-white p-5 text-ink-700">
-          <h3 className="text-sm font-bold text-ink-900 mb-1">What happens next</h3>
-          <ol className="text-xs leading-relaxed space-y-1.5 list-decimal pl-4">
-            <li>Click the link in the email we just sent you.</li>
-            <li>You&apos;ll land on the reset page, right here.</li>
-            <li>Choose a new password and confirm.</li>
-            <li>
-              Sign in with the new password — works on both the eSIM
-              site and the Sinai Taxi mobile app.
-            </li>
-          </ol>
-        </div>
-
-        <p className="text-xs text-ink-500">
-          Don&apos;t see the email? Check your spam folder, or{' '}
-          <button
-            type="button"
-            onClick={() => window.location.reload()}
-            className="font-semibold text-brand-600 hover:text-brand-700">
-            try again
-          </button>
-          .
-        </p>
-      </div>
-    );
-  }
-
-  return (
-    <form action={action} className="space-y-4">
-      <label className="block">
-        <span className="text-xs font-semibold uppercase tracking-wider text-ink-500">
-          Email
-        </span>
-        <div className="mt-1.5 relative">
-          <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-ink-400" />
-          <input
-            type="email"
-            name="email"
-            autoComplete="email"
-            required
-            autoFocus
-            className="w-full rounded-2xl border border-ink-200 bg-white pl-10 pr-4 py-3 text-base outline-none focus:border-brand-500 focus:ring-4 focus:ring-brand-100 transition"
-            placeholder="you@example.com"
-          />
-        </div>
-      </label>
-
-      {state?.error ? (
-        <div className="rounded-2xl bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700">
-          {state.error}
-        </div>
-      ) : null}
-
-      <button
-        type="submit"
-        disabled={pending}
-        className="w-full rounded-2xl bg-ink-900 text-white font-semibold py-3 hover:bg-ink-800 active:scale-[0.99] transition disabled:opacity-60 disabled:cursor-wait">
-        {pending ? 'Sending link…' : 'Send reset link'}
-      </button>
-    </form>
-  );
+  const [mail, setMail] = useState('');
+  if (state?.sent) return <div role="status" className="flex flex-col gap-14"><Disc icon="mail-check" tone="green" s={52} size={24} /><h2 className="f-28">Check your inbox</h2>
+    <P>{state.email ? <>If an account exists for <strong className="text-fg">{state.email}</strong>, we’ve sent a link to reset your password.</> : 'We’ve sent you a link to reset your password if an account exists for that email.'}</P><h3 className="t-15 font-bold">What happens next</h3>
+    <Nums z={14} items={['Click the link in the email we just sent you.', 'You’ll land on the reset page, right here.', 'Choose a new password and confirm.', 'Sign in with the new password. It works on both the eSIM site and the Sinai Taxi mobile app.']} />
+    <P className="t-14">Don’t see the email? Check your spam folder, or <button type="button" onClick={() => window.location.reload()} className="-my-12 min-h-44 font-semibold text-ink underline">try again</button>.</P></div>;
+  return <form action={action} className="flex flex-col gap-16"><h2 className="f-28">Get a reset link</h2>
+    <Field look="site" label="Email" icon="mail" type="email" name="email" autoComplete="email" required placeholder="you@example.com" value={mail} onChange={(e) => setMail(e.target.value)} /><Problem error={state?.error} />
+    <Btn type="submit" h={54} full busy={pending} disabled={pending} icon={pending ? 'refresh-cw' : undefined} after={pending ? undefined : 'arrow-right'}>{pending ? 'Sending link…' : 'Send reset link'}</Btn></form>;
 };

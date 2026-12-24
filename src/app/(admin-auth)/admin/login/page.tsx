@@ -1,25 +1,20 @@
-import Link from 'next/link';
+import { GeistMono } from 'geist/font/mono';
+import { GeistSans } from 'geist/font/sans';
 import { LoginForm } from './LoginForm';
+import '../../../admin.css';
 
-export const metadata = { title: 'Admin · Sign in' };
+export const metadata = { title: 'Admin · Sign in', robots: { index: false, follow: false } };
 
 export default function LoginPage() {
   return (
-    <div className="min-h-screen bg-ink-50 flex items-center justify-center p-6">
+    <div className={`${GeistSans.variable} ${GeistMono.variable} font-sans min-h-screen bg-ink-50 flex items-center justify-center p-6`}>
       <div className="w-full max-w-md">
         <div className="bg-white rounded-3xl shadow-soft border border-ink-100 p-8">
           <div className="flex items-center gap-3 mb-6">
-            <span className="grid place-items-center w-11 h-11 rounded-2xl bg-gradient-to-br from-brand-500 to-brand-700 shadow-glow">
-              <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="white" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M6 4h9l5 5v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" />
-                <path d="M9 13h6M9 17h6M9 9h3" />
-              </svg>
-            </span>
             <div>
-              <h1 className="font-extrabold tracking-tight text-lg leading-tight">
-                Sinai<span className="text-brand-500">Taxi</span> eSIM
-              </h1>
-              <p className="text-xs text-ink-500 font-medium">Team dashboard</p>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <h1><img src="/brand/logo-on-light.png" alt="Sinai Taxi eSIM" width={175} height={26} /></h1>
+              <p className="mt-2 text-xs text-ink-500 font-medium">eSIM team dashboard</p>
             </div>
           </div>
 
@@ -33,9 +28,10 @@ export default function LoginPage() {
 
         <p className="text-center text-xs text-ink-400 mt-4">
           Not staff?{' '}
-          <Link href="/" className="font-semibold text-ink-600 hover:text-ink-900">
+          {/* A full page load: the website has its own style sheet. */}
+          <a href="/" className="font-semibold text-ink-600 hover:text-ink-900">
             Back to the eSIM store
-          </Link>
+          </a>
         </p>
       </div>
     </div>

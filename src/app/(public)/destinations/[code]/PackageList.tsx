@@ -1,54 +1,44 @@
 'use client';
-
-// Package list — two-tab layout (Unlimited / Standard) with
-// premium gold treatment on the Unlimited tab. The split is
-// designed for conversion: Unlimited is shown first because it
-// carries the highest AOV + the clearest value prop ("travel
-// without limits"), Standard is the value-shopper alternative.
-//
-// Within each tab, plans are sortable by duration and a
-// "Recommended" badge highlights the highest-data Unlimited or
-// the cheapest Standard, depending on context.
-import { useMemo, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import {
-  Check, Clock, Database, Mic, MessageSquare, ChevronDown,
-  AlertTriangle, Info, Radio, Globe, Power, Crown, Sparkles, Zap,
-  Smartphone,
-} from 'lucide-react';
+// A country's plans in two groups. Unlimited is shown first when there are any; Standard is cheapest first.
+import clsx from 'clsx';
+import { useMemo, useState, type ReactNode } from 'react';
+import { isPaused } from '@/buy/errors';
 import type { CustomerPackage } from '@/lib/api';
-import { cn } from '@/lib/cn';
 import { fmtPrice } from '@/lib/price';
-import { CheckoutForm, type CheckoutUser } from './CheckoutForm';
-import { CompatibilityModal } from '@/components/CompatibilityModal';
+import { CompatDialog } from '@/site/Compat';
+import { HELP } from '@/site/info';
+import { MiniSim, Wrap } from '@/site/parts';
+import { Badge, Btn, Empty, H3, Icon, Notice, P, type IconName } from '@/ui/kit';
+import { CheckoutForm, PayPage, type CheckoutUser, type Started } from './CheckoutForm';
 
 type Tab = 'unlimited' | 'standard';
 
 const DURATION_BUCKETS: { id: string; label: string; min: number; max: number }[] = [
   { id: 'any',  label: 'Any duration', min: 0,   max: Infinity },
-  { id: '1-7',  label: '1–7 days',     min: 1,   max: 7 },
-  { id: '8-30', label: '8–30 days',    min: 8,   max: 30 },
+  { id: '1-7',  label: '1 to 7 days',  min: 1,   max: 7 },
+  { id: '8-30', label: '8 to 30 days', min: 8,   max: 30 },
   { id: '30+',  label: '30+ days',     min: 31,  max: Infinity },
 ];
 
 interface Props {
   packages: CustomerPackage[];
+  country: string;
   /** Signed-in customer (null = show login gate on checkout). */
   user: CheckoutUser | null;
   /** Where /login should send the user after sign-in. */
   loginNext: string;
-  /** ISO 3166 alpha-2 of the country the page belongs to.
-   *  Persisted on the order so My eSIMs renders the correct
-   *  destination flag. */
+  /** ISO 3166 alpha-2 of the country the page belongs to. Persisted on the order so My eSIMs names the right destination. */
   selectedCountryCode: string;
+  /** The top of the page; it makes room for the payment. */
+  top: ReactNode;
 }
 
 const isUnlimited = (p: CustomerPackage): boolean =>
   /unlim/i.test(p.data) || /unlim/i.test(p.title);
+const days = (n: number) => `${n} ${n === 1 ? 'day' : 'days'}`;
+const TYPE = { local: 'Local', regional: 'Regional', global: 'Global' } as const;
 
-export const PackageList: React.FC<Props> = ({ packages, user, loginNext, selectedCountryCode }) => {
-  // Split into the two top-level buckets up front so the tab
-  // counts stay accurate regardless of the duration filter.
+export const PackageList: React.FC<Props> = ({ packages, country, user, loginNext, selectedCountryCode, top }) => {
   const { unlimited, standard } = useMemo(() => {
     const u: CustomerPackage[] = [];
     const s: CustomerPackage[] = [];
@@ -56,13 +46,13 @@ export const PackageList: React.FC<Props> = ({ packages, user, loginNext, select
     return { unlimited: u, standard: s };
   }, [packages]);
 
-  // Default to whichever tab actually has plans, preferring
-  // Unlimited because that's the higher-AOV path.
   const [tab, setTab] = useState<Tab>(unlimited.length > 0 ? 'unlimited' : 'standard');
   const [bucket, setBucket] = useState('any');
   const [expanded, setExpanded] = useState<string | null>(null);
   const [compatOpen, setCompatOpen] = useState(false);
-  const openCompat = () => setCompatOpen(true);
+  const [paying, setPaying] = useState<{ pkg: CustomerPackage; started: Started } | null>(null);
+  /* The service has no "are sales open" question; its refusal of a purchase is what tells us. */
+  const [paused, setPaused] = useState<string | null>(null);
 
   const list = tab === 'unlimited' ? unlimited : standard;
 
@@ -88,483 +78,44 @@ export const PackageList: React.FC<Props> = ({ packages, user, loginNext, select
   }, [filtered, tab]);
   const cheapestId = filtered[0]?.id;
 
-  return (
-    <div className="rounded-3xl bg-white border border-ink-100 shadow-soft overflow-hidden">
-      {/* Tab bar */}
-      <div className="px-5 lg:px-8 pt-6">
-        <div className="inline-flex p-1 rounded-full bg-ink-50 border border-ink-100">
-          <TabButton
-            active={tab === 'unlimited'}
-            onClick={() => { setTab('unlimited'); setExpanded(null); setBucket('any'); }}
-            gold>
-            <Crown className="h-3.5 w-3.5" />
-            Unlimited
-            <Count n={unlimited.length} active={tab === 'unlimited'} gold />
-          </TabButton>
-          <TabButton
-            active={tab === 'standard'}
-            onClick={() => { setTab('standard'); setExpanded(null); setBucket('any'); }}>
-            <Database className="h-3.5 w-3.5" />
-            Standard
-            <Count n={standard.length} active={tab === 'standard'} />
-          </TabButton>
-        </div>
-
-        {/* Tab-level pitch — short, conversion-oriented */}
-        {tab === 'unlimited' ? (
-          <div className="mt-4 rounded-2xl bg-gradient-to-br from-amber-50 via-amber-50/60 to-transparent border border-amber-200/60 px-5 py-4 flex items-start gap-3">
-            <span className="grid place-items-center w-10 h-10 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 shadow-soft text-white flex-shrink-0">
-              <Sparkles className="h-5 w-5" />
-            </span>
-            <div className="flex-1">
-              <div className="font-extrabold tracking-tight text-amber-900">
-                Travel without limits
-              </div>
-              <p className="text-sm text-amber-900/80 mt-0.5">
-                One price, unlimited data. Best for streaming, hotspot tethering,
-                heavy navigation — no anxiety about running out mid-trip.
-              </p>
-            </div>
-          </div>
-        ) : (
-          <div className="mt-4 text-sm text-ink-500">
-            Fixed-data plans for travellers who just need the basics.
-            Pick the GB tier that fits your trip.
-          </div>
-        )}
-      </div>
-
-      {/* Duration filter */}
-      <div className="px-5 lg:px-8 mt-5 flex flex-wrap gap-2">
-        {DURATION_BUCKETS.map(b => (
-          <button
-            key={b.id}
-            onClick={() => { setBucket(b.id); setExpanded(null); }}
-            className={cn(
-              'rounded-full px-4 py-1.5 text-xs font-medium border transition',
-              bucket === b.id
-                ? 'bg-ink-900 text-white border-ink-900'
-                : 'bg-white text-ink-600 border-ink-200 hover:border-ink-300',
-            )}>
-            {b.label}
-          </button>
-        ))}
-        <span className="ml-auto self-center text-xs text-ink-500">
-          {filtered.length} plan{filtered.length === 1 ? '' : 's'}
-        </span>
-      </div>
-
-      {/* Empty state */}
-      {filtered.length === 0 ? (
-        <div className="px-5 lg:px-8 py-16 text-center text-sm text-ink-500">
-          No {tab} plans match this duration. Try another filter.
-        </div>
-      ) : null}
-
-      {/* List */}
-      <ul className="px-5 lg:px-8 pb-6 pt-5 space-y-3">
-        {filtered.map((pkg, i) => (
-          <motion.li
-            key={pkg.id}
-            initial={{ opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.22, delay: Math.min(i * 0.02, 0.22) }}>
-            {tab === 'unlimited' ? (
-              <PremiumCard
-                pkg={pkg}
-                isRecommended={pkg.id === recommendedId}
-                open={expanded === pkg.id}
-                onToggle={() => setExpanded(prev => (prev === pkg.id ? null : pkg.id))}
-                onCheckCompat={openCompat}
-                user={user}
-                loginNext={loginNext}
-                selectedCountryCode={selectedCountryCode}
-              />
-            ) : (
-              <StandardCard
-                pkg={pkg}
-                isCheapest={pkg.id === cheapestId}
-                isRecommended={pkg.id === recommendedId}
-                open={expanded === pkg.id}
-                onToggle={() => setExpanded(prev => (prev === pkg.id ? null : pkg.id))}
-                onCheckCompat={openCompat}
-                user={user}
-                loginNext={loginNext}
-                selectedCountryCode={selectedCountryCode}
-              />
-            )}
-          </motion.li>
-        ))}
-      </ul>
-
-      <CompatibilityModal open={compatOpen} onClose={() => setCompatOpen(false)} />
-    </div>
-  );
+  if (paying) return <Wrap className="pt-20 pb-56"><PayPage started={paying.started} pkg={paying.pkg} country={country} onBack={() => { setPaying(null); requestAnimationFrame(() => document.getElementById(`plan-${paying.pkg.id}`)?.scrollIntoView({ block: 'center' })); }} /></Wrap>;
+  const pick = (t: Tab) => { setTab(t); setExpanded(null); setBucket('any'); };
+  return <>{top}<Wrap className="flex flex-col gap-18 py-40 ph:py-28">
+    <div className="flex items-end justify-between gap-20 ph:flex-col ph:items-stretch"><div className="flex flex-col gap-6"><h2 className="f-32 ph:!text-[28px]">{tab === 'unlimited' ? 'Travel without limits' : 'Standard plans'}</h2><P className="max-w-600 t-15">{tab === 'unlimited' ? 'One price, unlimited data. Best for streaming, hotspot and heavy navigation, with no worry about running out mid-trip.' : 'Fixed-data plans for travellers who just need the basics. Pick the GB tier that fits your trip.'}</P></div>
+      <div role="group" aria-label="Kind of plan" className="flex w-360 flex-none gap-4 rounded-full bg-surface p-4 shadow-sm ph:w-full">{([['unlimited', 'crown', 'Unlimited', unlimited.length], ['standard', 'card-sim', 'Standard', standard.length]] as Array<[Tab, IconName, string, number]>).map(([k, i, n, c]) => <button key={k} type="button" aria-pressed={tab === k} onClick={() => pick(k)} className={clsx('flex min-h-48 flex-1 items-center justify-center gap-8 rounded-full px-14 t-15 font-semibold whitespace-nowrap', tab === k ? 'bg-primary text-onp' : 'hover:bg-psoft')}><Icon name={i} size={17} />{n}<span className="t-13 font-bold">{c}</span></button>)}</div></div>
+    {paused && <Notice live tone="warn" icon="circle-pause" title="eSIM sales are paused" action={<><Btn kind="white" onClick={() => setPaused(null)}>Check again</Btn><Btn kind="white" href={HELP} target="_blank">Contact support</Btn></>}>{paused} You can still look at every plan and price.</Notice>}
+    <div className="flex items-center justify-between gap-12 ph:flex-col ph:items-stretch"><div role="group" aria-label="Duration" className="flex flex-wrap gap-8">{DURATION_BUCKETS.map(b => <button key={b.id} type="button" aria-pressed={bucket === b.id} onClick={() => { setBucket(b.id); setExpanded(null); }} className={clsx('min-h-44 rounded-full px-16 t-14 font-semibold', bucket === b.id ? 'bg-primary text-onp' : 'border border-line bg-surface hover:border-ctrl')}>{b.label}</button>)}</div><span role="status" className="t-14 font-semibold text-muted">{filtered.length} plan{filtered.length === 1 ? '' : 's'}</span></div>
+    {filtered.length === 0 ? <Empty icon="calendar-x" title={bucket === 'any' ? `No ${tab === 'unlimited' ? 'Unlimited' : 'Standard'} plans for ${country}` : `No ${tab === 'unlimited' ? 'Unlimited' : 'Standard'} plans match this duration`} action={bucket === 'any' ? <Btn kind="soft" onClick={() => pick(tab === 'unlimited' ? 'standard' : 'unlimited')}>{tab === 'unlimited' ? 'See Standard plans' : 'See Unlimited plans'}</Btn> : <Btn kind="soft" onClick={() => setBucket('any')}>Show any duration</Btn>}>{bucket === 'any' ? 'Try the other kind of plan.' : 'Try another filter.'}</Empty> : null}
+    <ul className="flex flex-col gap-14">{filtered.map(pkg => { const open = expanded === pkg.id && !paused; const id = `buy-${pkg.id}`; return (
+      <li key={pkg.id} id={`plan-${pkg.id}`} className={clsx('overflow-hidden r-28 bg-surface', open ? 'border-2 border-primary' : 'border border-line')}>
+        <PlanHead pkg={pkg} unl={tab === 'unlimited'} badge={tab === 'unlimited' ? (pkg.id === recommendedId ? <Badge tone="navy" icon="crown">Most popular</Badge> : null) : pkg.id === cheapestId ? <Badge>Best value</Badge> : pkg.id === recommendedId ? <Badge tone="blue">Most data</Badge> : null} onCompat={() => setCompatOpen(true)}
+          button={paused ? <Btn kind="line" h={48} disabled>Not on sale now</Btn> : <Btn kind={open ? 'line' : 'soft'} h={48} after={open ? undefined : 'arrow-right'} aria-expanded={open} aria-controls={open ? id : undefined} onClick={() => setExpanded(prev => (prev === pkg.id ? null : pkg.id))}>{open ? 'Hide' : tab === 'unlimited' ? 'Get this plan' : 'Select'}<span className="sr-only">, {pkg.data}, {days(pkg.validity)}</span></Btn>} />
+        {open && <div id={id} className="grid grid-cols-[1fr_1.05fr] items-start gap-28 border-t border-line bg-fill p-22 ph:grid-cols-1 ph:p-18"><PackageDetails pkg={pkg} /><CheckoutForm pkg={pkg} user={user} loginNext={loginNext} selectedCountryCode={selectedCountryCode} onStarted={(started) => { setPaying({ pkg, started }); window.scrollTo(0, 0); }} onRefused={(m) => { if (isPaused(m)) setPaused(m); }} /></div>}
+      </li>); })}</ul>
+    <CompatDialog open={compatOpen} onClose={() => setCompatOpen(false)} />
+  </Wrap></>;
 };
 
-// ── Tab UI ────────────────────────────────────────────────────
-const TabButton: React.FC<{
-  active: boolean;
-  onClick: () => void;
-  gold?: boolean;
-  children: React.ReactNode;
-}> = ({ active, onClick, gold, children }) => (
-  <button
-    onClick={onClick}
-    className={cn(
-      'inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-bold transition',
-      active
-        ? gold
-          ? 'bg-gradient-to-br from-amber-400 to-amber-600 text-white shadow-glow'
-          : 'bg-white text-ink-900 shadow-sm'
-        : 'text-ink-600 hover:text-ink-900',
-    )}>
-    {children}
-  </button>
-);
+const Fact = ({ icon, children }: { icon: IconName; children: ReactNode }) => <span className="flex items-center gap-6"><Icon name={icon} size={16} className="text-ink" />{children}</span>;
+const PlanHead = ({ pkg, unl, badge, onCompat, button }: { pkg: CustomerPackage; unl: boolean; badge: ReactNode; onCompat: () => void; button: ReactNode }) => {
+  const more = unl ? (pkg.hasFairUsagePolicy && pkg.fairUsagePolicy ? `Fair use: ${pkg.fairUsagePolicy}` : pkg.shortInfo) : pkg.shortInfo ?? [pkg.voice || pkg.text ? 'data, calls and texts' : 'data only', pkg.countries.length > 1 ? `works in ${pkg.countries.length} countries` : null].filter(Boolean).join(', ');
+  return <div className="flex items-center gap-20 p-18 ph:flex-col ph:items-stretch ph:gap-14"><div className="flex min-w-0 flex-1 gap-18 ph:gap-14"><MiniSim a={pkg.data} b={days(pkg.validity)} tone={unl ? 'leaf' : 'blue'} /><div className="flex min-w-0 flex-1 flex-col gap-6"><div className="flex flex-wrap items-center gap-8"><h3 className="f-22">{pkg.data}, {days(pkg.validity)}</h3>{badge}</div>
+    {(pkg.operatorName || more) && <span className="t-14 leading-[1.45] text-muted">{pkg.operatorName && <span className="font-semibold text-fg">{pkg.operatorName}</span>}{pkg.operatorName && more ? (unl ? '. ' : ', ') : ''}{more}</span>}
+    <span className={clsx('flex flex-wrap gap-x-14 gap-y-6 t-14 font-medium', unl && !pkg.voice && !pkg.text && 'ph:hidden')}>{unl ? <><Fact icon="check">Unlimited data</Fact>{pkg.isRoaming && <Fact icon="radio">Multi-carrier</Fact>}<Fact icon="zap">Instant activation</Fact></> : <Fact icon="globe">{TYPE[pkg.type] ?? pkg.type}</Fact>}{pkg.voice ? <Fact icon="phone">{pkg.voice} min</Fact> : null}{pkg.text ? <Fact icon="message-square-text">{pkg.text} SMS</Fact> : null}</span>
+    <button type="button" onClick={onCompat} className="flex min-h-44 items-center gap-6 self-start t-14 font-semibold text-ink hover:underline"><Icon name="smartphone" size={16} />Check compatibility</button></div></div>
+    <div className="flex flex-none items-center justify-between gap-18"><span className="flex flex-col gap-2"><span className="f-32 leading-none">{fmtPrice(pkg.retailPrice, pkg.currency)}</span><span className="t-13 font-medium text-muted">One payment</span></span>{button}</div></div>;
+};
 
-const Count: React.FC<{ n: number; active: boolean; gold?: boolean }> = ({ n, active, gold }) => (
-  <span className={cn(
-    'inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-[10px] font-bold tabular-nums',
-    active
-      ? gold ? 'bg-white/25 text-white' : 'bg-ink-100 text-ink-700'
-      : 'bg-ink-100 text-ink-500',
-  )}>
-    {n}
-  </span>
-);
-
-// ── Premium (Unlimited) card — gold gradient, biggest pitch ───
-const PremiumCard: React.FC<{
-  pkg: CustomerPackage;
-  isRecommended: boolean;
-  open: boolean;
-  onToggle: () => void;
-  onCheckCompat: () => void;
-  user: CheckoutUser | null;
-  loginNext: string;
-  selectedCountryCode: string;
-}> = ({ pkg, isRecommended, open, onToggle, onCheckCompat, user, loginNext, selectedCountryCode }) => (
-  <div className={cn(
-    'relative rounded-3xl overflow-hidden transition',
-    open
-      ? 'ring-2 ring-amber-400 shadow-glow'
-      : 'border border-amber-200/70 hover:border-amber-300 hover:shadow-soft',
-  )}>
-    {/* Decorative gold backdrop */}
-    <span
-      aria-hidden
-      className="absolute inset-0 bg-gradient-to-br from-amber-50 via-white to-amber-50/30 pointer-events-none"
-    />
-    <span
-      aria-hidden
-      className="absolute -top-12 -right-12 w-44 h-44 rounded-full bg-amber-300/30 blur-3xl pointer-events-none"
-    />
-
-    {/* Full-width "Most popular" ribbon at the top — sits above the
-        headline row so it never overlaps the price column. */}
-    {isRecommended ? (
-      <div className="relative z-10 flex items-center justify-center gap-1.5 bg-gradient-to-r from-amber-500 to-amber-700 text-white text-[10px] font-bold uppercase tracking-widest py-1.5">
-        <Crown className="h-3 w-3" />
-        Most popular
-      </div>
-    ) : null}
-
-    <button
-      onClick={onToggle}
-      className="relative w-full text-left p-4 sm:p-6">
-      {/* Top row on mobile: crown + price floats up. On desktop: 3-col layout. */}
-      <div className="flex items-center gap-3 sm:gap-4">
-        {/* Crown */}
-        <div className="flex-shrink-0">
-          <div className="grid place-items-center w-11 h-11 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 text-white shadow-soft">
-            <Crown className="h-5 w-5 sm:h-6 sm:w-6" />
-          </div>
-          <div className="hidden sm:block text-center mt-2">
-            <div className="text-xs font-bold uppercase tracking-widest text-amber-700">
-              Unlimited
-            </div>
-          </div>
-        </div>
-
-        {/* Headline */}
-        <div className="flex-1 min-w-0">
-          <div className="text-[10px] sm:hidden font-bold uppercase tracking-widest text-amber-700">
-            Unlimited
-          </div>
-          <div className="flex items-baseline gap-2 flex-wrap">
-            <span className="text-2xl sm:text-3xl font-extrabold tracking-tighter text-ink-900">
-              {pkg.validity}
-              <span className="text-sm sm:text-base text-ink-500 font-bold ml-1">days</span>
-            </span>
-            {pkg.operatorName ? (
-              <span className="text-[11px] sm:text-xs text-ink-500 font-semibold truncate">
-                · {pkg.operatorName}
-              </span>
-            ) : null}
-          </div>
-        </div>
-
-        {/* Price — right side, scales on mobile too */}
-        <div className="flex-shrink-0 text-right">
-          <div className="text-xl sm:text-4xl font-extrabold tracking-tighter bg-gradient-to-br from-amber-700 to-amber-900 bg-clip-text text-transparent leading-none">
-            {fmtPrice(pkg.retailPrice, pkg.currency)}
-          </div>
-          <div className="mt-1 inline-flex items-center gap-1 text-[10px] sm:text-xs text-amber-700 font-bold uppercase tracking-wider">
-            {open ? 'Hide' : 'Get this plan'}
-            <ChevronDown className={cn('h-3 w-3 sm:h-3.5 sm:w-3.5 transition-transform', open && 'rotate-180')} />
-          </div>
-        </div>
-      </div>
-
-      {/* Feature chips + fair-use — full width below the headline on every breakpoint */}
-      <ul className="mt-3 flex flex-wrap gap-1.5 sm:gap-x-3 sm:gap-y-1 text-[11px] sm:text-xs text-ink-600">
-        <Feature icon={<Database className="h-3 w-3 sm:h-3.5 sm:w-3.5" />} label="Unlimited data" gold />
-        {pkg.isRoaming ? (
-          <Feature icon={<Globe className="h-3 w-3 sm:h-3.5 sm:w-3.5" />} label="Multi-carrier" />
-        ) : null}
-        <Feature icon={<Zap className="h-3 w-3 sm:h-3.5 sm:w-3.5" />} label="Instant activation" />
-      </ul>
-
-      {pkg.hasFairUsagePolicy && pkg.fairUsagePolicy ? (
-        <p className="mt-2 inline-flex items-start gap-1.5 text-[11px] sm:text-xs text-amber-800 bg-white/70 border border-amber-200 rounded-lg px-2 py-1 sm:max-w-md">
-          <AlertTriangle className="h-3 w-3 sm:h-3.5 sm:w-3.5 mt-px flex-shrink-0" />
-          <span>{pkg.fairUsagePolicy}</span>
-        </p>
-      ) : null}
-    </button>
-
-    {/* Compatibility check — under the headline, always visible */}
-    <CompatCheckButton onClick={onCheckCompat} tone="gold" />
-
-
-    <AnimatePresence initial={false}>
-      {open ? (
-        <motion.div
-          initial={{ height: 0, opacity: 0 }}
-          animate={{ height: 'auto', opacity: 1 }}
-          exit={{ height: 0, opacity: 0 }}
-          transition={{ duration: 0.22 }}
-          className="overflow-hidden relative">
-          <div className="border-t border-amber-200/60 px-5 sm:px-6 pb-6 pt-5 bg-white/50 backdrop-blur-sm">
-            <PackageDetails pkg={pkg} />
-            <div className="mt-5 pt-5 border-t border-amber-200/40">
-              <CheckoutForm pkg={pkg} user={user} loginNext={loginNext} selectedCountryCode={selectedCountryCode} />
-            </div>
-          </div>
-        </motion.div>
-      ) : null}
-    </AnimatePresence>
-  </div>
-);
-
-// ── Standard card — sleek, scannable ──────────────────────────
-const StandardCard: React.FC<{
-  pkg: CustomerPackage;
-  isCheapest: boolean;
-  isRecommended: boolean;
-  open: boolean;
-  onToggle: () => void;
-  onCheckCompat: () => void;
-  user: CheckoutUser | null;
-  loginNext: string;
-  selectedCountryCode: string;
-}> = ({ pkg, isCheapest, isRecommended, open, onToggle, onCheckCompat, user, loginNext, selectedCountryCode }) => (
-  <div
-    className={cn(
-      'rounded-2xl border bg-white transition',
-      open ? 'border-brand-500 shadow-soft' : 'border-ink-100 hover:border-ink-200',
-    )}>
-    <button
-      onClick={onToggle}
-      className="w-full text-left p-4 sm:p-5">
-      <div className="flex items-center gap-3 sm:gap-4">
-        {/* Data — compact on mobile */}
-        <div className="flex-shrink-0">
-          <div className="text-xl sm:text-3xl font-extrabold tracking-tightest text-ink-900 leading-none">
-            {pkg.data}
-          </div>
-          <div className="text-[10px] sm:text-xs text-ink-500 mt-0.5">{pkg.validity} days</div>
-        </div>
-
-        {/* Middle — badges + carrier + bullets */}
-        <div className="flex-1 min-w-0">
-          <div className="flex flex-wrap items-center gap-1.5">
-            {isCheapest ? (
-              <span className="rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 px-1.5 sm:px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide">
-                Best value
-              </span>
-            ) : null}
-            {isRecommended && !isCheapest ? (
-              <span className="inline-flex items-center gap-1 rounded-full bg-brand-50 text-brand-700 border border-brand-200 px-1.5 sm:px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide">
-                <Sparkles className="h-3 w-3" />
-                Most data
-              </span>
-            ) : null}
-            <span className="hidden sm:inline text-xs text-ink-500 capitalize">{pkg.type}</span>
-          </div>
-          <p className="mt-1 text-xs sm:text-sm text-ink-500 line-clamp-2">
-            {pkg.operatorName ? <span className="font-semibold text-ink-700">{pkg.operatorName}</span> : null}
-            {pkg.operatorName && (pkg.shortInfo || pkg.title) ? ' · ' : null}
-            {pkg.shortInfo ?? pkg.title}
-          </p>
-          <ul className="mt-1.5 hidden sm:flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-500">
-            <li className="inline-flex items-center gap-1"><Database className="h-3.5 w-3.5" /> {pkg.data}</li>
-            <li className="inline-flex items-center gap-1"><Clock className="h-3.5 w-3.5" /> {pkg.validity} days</li>
-            {pkg.voice ? <li className="inline-flex items-center gap-1"><Mic className="h-3.5 w-3.5" /> {pkg.voice} min</li> : null}
-            {pkg.text  ? <li className="inline-flex items-center gap-1"><MessageSquare className="h-3.5 w-3.5" /> {pkg.text} sms</li> : null}
-          </ul>
-        </div>
-
-        <div className="flex-shrink-0 text-right">
-          <div className="text-lg sm:text-2xl font-extrabold tracking-tighter leading-none">
-            {fmtPrice(pkg.retailPrice, pkg.currency)}
-          </div>
-          <div className="mt-1 inline-flex items-center gap-1 text-[10px] sm:text-xs text-brand-500 font-semibold">
-            {open ? 'Hide' : 'Select'}
-            <ChevronDown className={cn('h-3 w-3 sm:h-3.5 sm:w-3.5 transition-transform', open && 'rotate-180')} />
-          </div>
-        </div>
-      </div>
-    </button>
-
-    {/* Compatibility check — under the headline, always visible */}
-    <CompatCheckButton onClick={onCheckCompat} tone="default" />
-
-    <AnimatePresence initial={false}>
-      {open ? (
-        <motion.div
-          initial={{ height: 0, opacity: 0 }}
-          animate={{ height: 'auto', opacity: 1 }}
-          exit={{ height: 0, opacity: 0 }}
-          transition={{ duration: 0.22 }}
-          className="overflow-hidden">
-          <div className="border-t border-ink-100 px-5 pb-5 pt-4">
-            <PackageDetails pkg={pkg} />
-            <div className="mt-5 pt-5 border-t border-ink-100">
-              <CheckoutForm pkg={pkg} user={user} loginNext={loginNext} selectedCountryCode={selectedCountryCode} />
-            </div>
-          </div>
-        </motion.div>
-      ) : null}
-    </AnimatePresence>
-  </div>
-);
-
-// ── Compat check pill (used in both card flavours) ────────────
-// `relative` is required so the gold decorative overlays on
-// PremiumCard don't paint on top of this button — otherwise the
-// icon and label disappear behind the amber backdrop.
-const CompatCheckButton: React.FC<{ onClick: () => void; tone: 'gold' | 'default' }> = ({ onClick, tone }) => (
-  <div className="relative px-5 sm:px-6 pb-4 -mt-2">
-    <button
-      onClick={e => { e.stopPropagation(); onClick(); }}
-      className={cn(
-        'inline-flex items-center gap-2 text-xs font-bold tracking-wide rounded-full px-3 py-1.5 transition border',
-        tone === 'gold'
-          ? 'bg-white/80 hover:bg-white border-amber-300 text-amber-900 shadow-sm'
-          : 'bg-ink-50 hover:bg-white border-ink-200 text-ink-700 hover:border-brand-300',
-      )}>
-      <Smartphone className="h-3.5 w-3.5" />
-      Check compatibility
-    </button>
-  </div>
-);
-
-const Feature: React.FC<{ icon: React.ReactNode; label: string; gold?: boolean }> = ({ icon, label, gold }) => (
-  <li className={cn(
-    'inline-flex items-center gap-1 rounded-full px-2 py-0.5 border',
-    gold
-      ? 'bg-amber-100/60 border-amber-200 text-amber-900 font-semibold'
-      : 'bg-white border-ink-200 text-ink-700',
-  )}>
-    {icon}{label}
-  </li>
-);
-
-// Full plan detail panel — surfaces every piece of info Airalo
-// publishes about the package: operator, fair usage, network
-// notes, activation policy, coverage caveats. Renders above the
-// inline checkout so customers can read it before paying.
+const Box = ({ icon, title, children }: { icon: IconName; title: ReactNode; children: ReactNode }) => <div className="flex items-start gap-12"><Icon name={icon} size={18} className="mt-2 text-ink" /><span className="flex min-w-0 flex-col gap-3"><span className="t-15 font-bold">{title}</span><span className="t-14 leading-[1.55] text-muted">{children}</span></span></div>;
+// Everything the network partner publishes about the plan, so a customer can read it before paying.
 const PackageDetails: React.FC<{ pkg: CustomerPackage }> = ({ pkg }) => {
   const info = pkg.operatorInfo ?? [];
-  const hasOperatorBlock = pkg.operatorName || info.length > 0 || pkg.isRoaming != null;
-  const hasPolicies = pkg.hasFairUsagePolicy || pkg.activationPolicy;
-  const hasNotes = pkg.otherInfo;
-
-  if (!hasOperatorBlock && !hasPolicies && !hasNotes) return null;
-
-  return (
-    <div className="grid sm:grid-cols-2 gap-4">
-      {hasOperatorBlock ? (
-        <div className="rounded-2xl border border-ink-100 bg-ink-50/50 p-4">
-          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-ink-500 mb-2">
-            <Radio className="h-3.5 w-3.5" />
-            Network
-          </div>
-          {pkg.operatorName ? (
-            <div className="text-base font-bold text-ink-900">{pkg.operatorName}</div>
-          ) : null}
-          {pkg.isRoaming != null ? (
-            <div className="mt-1 inline-flex items-center gap-1.5 text-xs text-ink-600">
-              <Globe className="h-3.5 w-3.5 text-ink-400" />
-              {pkg.isRoaming ? 'Roams across local carriers' : 'No roaming'}
-            </div>
-          ) : null}
-          {info.length > 0 ? (
-            <ul className="mt-3 space-y-1.5 text-sm text-ink-700">
-              {info.map((line, i) => (
-                <li key={i} className="flex gap-2">
-                  <Check className="h-4 w-4 text-emerald-600 flex-shrink-0 mt-0.5" />
-                  <span>{line}</span>
-                </li>
-              ))}
-            </ul>
-          ) : null}
-        </div>
-      ) : null}
-
-      {hasPolicies ? (
-        <div className="rounded-2xl border border-ink-100 bg-ink-50/50 p-4">
-          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-ink-500 mb-2">
-            <Power className="h-3.5 w-3.5" />
-            Policies
-          </div>
-          {pkg.hasFairUsagePolicy && pkg.fairUsagePolicy ? (
-            <div className="rounded-xl bg-amber-50 border border-amber-200 px-3 py-2 text-sm text-amber-900 flex gap-2 mb-3">
-              <AlertTriangle className="h-4 w-4 flex-shrink-0 mt-0.5" />
-              <div>
-                <div className="font-semibold">Fair usage policy</div>
-                <p className="mt-0.5 leading-snug">{pkg.fairUsagePolicy}</p>
-              </div>
-            </div>
-          ) : null}
-          {pkg.activationPolicy ? (
-            <div className="text-sm text-ink-700 flex gap-2">
-              <Power className="h-4 w-4 text-ink-400 flex-shrink-0 mt-0.5" />
-              <div>
-                <div className="font-semibold">Activation</div>
-                <p className="mt-0.5 text-ink-600">
-                  {pkg.activationPolicy === 'first-usage'
-                    ? `Validity (${pkg.validity} days) starts the moment data is first used.`
-                    : pkg.activationPolicy === 'purchase'
-                      ? `Validity (${pkg.validity} days) starts the moment the eSIM is purchased.`
-                      : pkg.activationPolicy}
-                </p>
-              </div>
-            </div>
-          ) : null}
-        </div>
-      ) : null}
-
-      {hasNotes ? (
-        <div className="sm:col-span-2 rounded-2xl border border-ink-100 bg-white p-4 flex gap-3">
-          <Info className="h-4 w-4 text-ink-400 flex-shrink-0 mt-0.5" />
-          <div className="text-sm text-ink-700 leading-relaxed">{pkg.otherInfo}</div>
-        </div>
-      ) : null}
-    </div>
-  );
+  return <div className="flex flex-col gap-18"><H3 z={22}>What you get</H3>
+    {(pkg.operatorName || info.length > 0 || pkg.isRoaming != null) && <Box icon="radio" title={pkg.operatorName ? `Network: ${pkg.operatorName}` : 'Network'}>{pkg.isRoaming != null && <span>{pkg.isRoaming ? 'Roams across local carriers.' : 'No roaming.'}</span>}{info.length > 0 && <ul className="mt-4 flex flex-col gap-4">{info.map((line, i) => <li key={i} className="flex gap-8"><Icon name="check" size={15} w={2.6} className="mt-3 text-green" />{line}</li>)}</ul>}</Box>}
+    {pkg.countries.length > 1 && <Box icon="map-pin" title={`Works in ${pkg.countries.length} countries`}><details><summary className="min-h-32 cursor-pointer font-semibold text-ink">See the list</summary>{pkg.countries.map((c) => c.name || c.code).join(', ')}</details></Box>}
+    {pkg.hasFairUsagePolicy && pkg.fairUsagePolicy && <Box icon="gauge" title="Fair usage policy">{pkg.fairUsagePolicy}</Box>}
+    {pkg.activationPolicy && <Box icon="hourglass" title="Activation">{pkg.activationPolicy === 'first-usage' ? `Validity (${days(pkg.validity)}) starts the moment data is first used.` : pkg.activationPolicy === 'purchase' ? `Validity (${days(pkg.validity)}) starts the moment the eSIM is purchased.` : pkg.activationPolicy}</Box>}
+    {pkg.otherInfo && <Box icon="info" title="Good to know">{pkg.otherInfo}</Box>}</div>;
 };
 
 // Crude "what's the GB count" extractor so the Most data badge

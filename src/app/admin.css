@@ -1,0 +1,35 @@
+/* The dashboard's look, as it was before the website's new look. ⚠️ Only the admin layouts import this sheet, and it reads only their files. */
+@import 'tailwindcss' source(none);
+@source './(admin)';
+@source './(admin-auth)';
+
+@theme {
+  --color-brand-50: #EEF3FF; --color-brand-100: #DCE7FF; --color-brand-200: #B9CFFF; --color-brand-300: #8FB1FF; --color-brand-400: #5388FF; --color-brand-500: #1E5EFF;
+  --color-brand-600: #1045D9; --color-brand-700: #0E37AA; --color-brand-800: #0E2D80; --color-brand-900: #0E1430; --color-brand-950: #06081A;
+  --color-ink-50: #F7F9FC; --color-ink-100: #EEF2F8; --color-ink-200: #E1E7F1; --color-ink-300: #C7D0DF; --color-ink-400: #9AA3B7; --color-ink-500: #697186;
+  --color-ink-600: #4B5468; --color-ink-700: #33394A; --color-ink-800: #1C2030; --color-ink-900: #0A0E1B;
+  --color-accent-400: #FFC857; --color-accent-500: #F5A623;
+  --tracking-tighter: -0.04em; --tracking-tightest: -0.06em;
+  --radius-4xl: 2rem; --radius-5xl: 2.5rem;
+  --shadow-sm: 0 1px 2px 0 rgba(0,0,0,0.05);
+  --shadow-soft: 0 1px 2px rgba(11,15,30,0.04), 0 8px 24px rgba(11,15,30,0.06);
+  --shadow-glow: 0 24px 60px -20px rgba(30,94,255,0.45);
+}
+@theme inline {
+  --font-sans: var(--font-geist-sans), system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+}
+@layer base {
+  :root { color-scheme: light; }
+  /* What the older Tailwind did by itself. */
+  *, ::before, ::after { border-color: #e5e7eb; }
+  button, [role='button'] { cursor: pointer; }
+  ::placeholder { color: #9ca3af; opacity: 1; }
+  body { background: #fff; color: var(--color-ink-900); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+  ::selection { background-color: rgba(30, 94, 255, 0.2); }
+}
+@layer components {
+  .btn-primary { @apply inline-flex items-center justify-center gap-2 rounded-full bg-ink-900 px-6 py-3 text-sm font-semibold text-white shadow-glow transition hover:bg-brand-900 active:scale-[0.98]; }
+  .btn-secondary { @apply inline-flex items-center justify-center gap-2 rounded-full border border-ink-200 bg-white px-6 py-3 text-sm font-semibold text-ink-900 transition hover:border-ink-300 active:scale-[0.98]; }
+  .chip { @apply inline-flex items-center gap-1.5 rounded-full border border-ink-200 bg-white/80 px-3 py-1 text-xs font-medium text-ink-600 backdrop-blur; }
+}

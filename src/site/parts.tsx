@@ -1,0 +1,59 @@
+// The eSIM website's own drawing: the SIM card (one clipped corner, a contact chip) that carries country, data and days.
+import Link from 'next/link';
+import clsx from 'clsx';
+import type { ReactNode } from 'react';
+import { Disc, H2, Icon, Tick, type IconName, type Tone } from '@/ui/kit';
+
+const COLOR = { nleaf: 'var(--nleaf)', navy: 'var(--navy)', primary: 'var(--primary)', onp: 'var(--onp)', ink: 'var(--ink)', psoft: 'var(--psoft)', leaf: 'var(--leaf)', onleaf: 'var(--onleaf)', surface: 'var(--surface)' };
+type C = keyof typeof COLOR;
+export const SimChip = ({ s = 46, c = 'nleaf', l = 'navy' }: { s?: number; c?: C; l?: C }) => <svg width={s} height={Math.round(s * 0.78)} viewBox="0 0 46 36" fill="none" aria-hidden="true" className="block flex-none"><rect x="1" y="1" width="44" height="34" rx="8" fill={COLOR[c]} /><path d="M1 12h13M1 24h13M32 12h13M32 24h13M14 1v34M32 1v34M14 18h18" stroke={COLOR[l]} strokeWidth="2" /></svg>;
+export const clip = (n: number) => ({ clipPath: `polygon(0 0, calc(100% - ${n}px) 0, 100% ${n}px, 100% 100%, 0 100%)` });
+
+export const SimCard = ({ country, data, days, top, right, foot, tone = 'navy', z = 54, pad = 26, cut = 48, className }: { country?: ReactNode; data: ReactNode; days?: ReactNode; top?: ReactNode; right?: ReactNode; foot?: ReactNode; tone?: 'navy' | 'leaf'; z?: number; pad?: number; cut?: number; className?: string }) => (
+  <div className={className} style={{ filter: 'drop-shadow(0 22px 26px rgba(27,42,92,.26))' }}><div className={clsx('flex flex-col gap-20 r-30', tone === 'navy' ? 'navy-bg on-navy' : 'bg-leaf text-onleaf')} style={{ padding: pad, ...clip(cut) }}>
+    <div className="flex items-center gap-12" style={{ paddingRight: cut - 6 }}><SimChip c={tone === 'navy' ? 'nleaf' : 'onleaf'} l={tone === 'navy' ? 'navy' : 'leaf'} />{top}</div>
+    <div className={clsx(right ? 'flex items-end gap-24 ph:flex-col ph:items-stretch' : undefined)}><div className="flex min-w-0 flex-1 flex-col gap-4">{country && <span className={clsx('t-15 font-semibold', tone === 'navy' ? 'text-nm' : 'opacity-85')}>{country}</span>}<span className="font-serif leading-none font-extrabold tracking-[-.03em]" style={{ fontSize: z }}>{data}</span>{days && <span className="mt-4 t-17 font-semibold">{days}</span>}</div>{right}</div>
+    {foot && <div className={clsx('border-t-2 border-dashed pt-16 t-14 font-medium', tone === 'navy' ? 'border-nline text-nm' : 'border-onleaf/25')}>{foot}</div>}
+  </div></div>
+);
+const MINI = { blue: ['bg-psoft text-ink', 'ink', 'psoft'], leaf: ['bg-leaf text-onleaf', 'onleaf', 'leaf'], navy: ['bg-navy text-onn', 'nleaf', 'navy'], primary: ['bg-primary text-onp', 'onp', 'primary'] } as const;
+export const MiniSim = ({ a, b, tone = 'blue', w = 112, h = 92 }: { a: string; b: string; tone?: keyof typeof MINI; w?: number; h?: number }) => { const [c, chip, line] = MINI[tone]; return <span aria-hidden="true" className={clsx('flex flex-none flex-col justify-between r-18 p-12', c)} style={{ width: w, height: h, ...clip(24) }}><SimChip s={24} c={chip} l={line} /><span className="flex flex-col gap-2"><span className="font-serif leading-none font-extrabold tracking-[-.03em] whitespace-nowrap" style={{ fontSize: a.length > 8 ? 17 : a.length > 6 ? 19 : 26 }}>{a}</span><span className="t-12 font-semibold whitespace-nowrap">{b}</span></span></span>; };
+/** A country's two letters. Flags are not drawn: the same mark everywhere, and no picture from another company. */
+export const Cc = ({ code, on, s = 40, round }: { code: string; on?: boolean; s?: number; round?: boolean }) => <span aria-hidden="true" className={clsx('mono-12 inline-flex flex-none items-center justify-center', round ? 'rounded-full' : 'r-10', on ? 'bg-primary text-onp' : 'bg-psoft text-ink')} style={{ width: s, height: round ? s : Math.round(s * 0.78) }}>{code}</span>;
+
+const DOTS: Array<[number, number, number, number, string]> = [[150, 170, 240, 100, 'LHR'], [230, 120, 280, 50, 'NCE'], [470, 160, 400, 90, 'IST'], [520, 260, 425, 190, 'DXB'], [470, 380, 400, 210, 'SSH'], [170, 370, 250, 210, 'RAK'], [120, 270, 225, 200, 'LIS']];
+/** The shared look's globe: lines arcing out of one point. */
+export const Globe = ({ w = 420, className }: { w?: number; className?: string }) => (
+  <svg viewBox="0 0 640 560" aria-hidden="true" className={clsx('block h-auto max-w-full overflow-visible', className)} style={{ width: w }}>
+    <circle cx="320" cy="280" r="230" fill="var(--gfill2)" opacity=".75" /><circle cx="290" cy="245" r="170" fill="var(--gfill)" opacity=".55" /><circle cx="320" cy="280" r="230" fill="none" stroke="var(--globe)" strokeWidth="1.5" />
+    {[80, 161].map((r) => <ellipse key={r} cx="320" cy="280" rx={r} ry="230" fill="none" stroke="var(--globe)" strokeWidth="1.2" />)}{[[130, 174], [205, 217], [280, 230], [355, 217], [430, 174]].map(([y, x]) => <ellipse key={y} cx="320" cy={y} rx={x} ry="18" fill="none" stroke="var(--globe)" />)}
+    {DOTS.map(([x, y, cx, cy, n]) => <g key={n}><path d={`M330 280 Q${cx} ${cy} ${x} ${y}`} fill="none" stroke="var(--arc)" strokeWidth="2" /><circle cx={x} cy={y} r="12" fill="var(--primary)" opacity=".18" /><circle cx={x} cy={y} r="5" fill="var(--primary)" /><text x={x + 13} y={y - 11} fontFamily="var(--font-mono)" fontWeight="700" fontSize="17" fill="var(--muted)">{n}</text></g>)}
+    <circle cx="330" cy="280" r="20" fill="var(--leaf)" opacity=".45" /><circle cx="330" cy="280" r="9" fill="var(--green)" /></svg>
+);
+
+/** The width every page of the website keeps. */
+export const Wrap = ({ children, className }: { children: ReactNode; className?: string }) => <div className={clsx('mx-auto w-full max-w-1176 px-24 ph:px-18', className)}>{children}</div>;
+export const Band = ({ children, tone = 'page', className, id }: { children: ReactNode; tone?: 'page' | 'surface'; className?: string; id?: string }) => <section id={id} className={tone === 'surface' ? 'bg-surface' : undefined}><Wrap className={clsx('flex flex-col gap-28 py-64 ph:gap-22 ph:py-40', className)}>{children}</Wrap></section>;
+/** The light blue top of a page, with a green glow on the right. */
+export const Hero = ({ children, right, below, cols = '1.15fr 1fr', className }: { children: ReactNode; right?: ReactNode; below?: ReactNode; cols?: string; className?: string }) => (
+  <section className="overflow-hidden bg-hero" style={{ backgroundImage: 'radial-gradient(520px 420px at 92% 0%, var(--glow), transparent 72%)' }}><Wrap className={clsx('flex flex-col gap-28 pt-44 pb-52 ph:gap-24 ph:pt-28 ph:pb-36', className)}>
+    {right ? <div className="grid items-center gap-40 ph:!grid-cols-1 ph:gap-28" style={{ gridTemplateColumns: cols }}><div className="flex min-w-0 flex-col gap-18">{children}</div><div className="min-w-0">{right}</div></div> : <div className="flex min-w-0 flex-col gap-18">{children}</div>}{below}</Wrap></section>
+);
+export const GuideHero = ({ eye, title, sub, note, right }: { eye?: string; title: ReactNode; sub: ReactNode; note?: string; right?: ReactNode }) => <Hero right={right}>{eye && <p className="t-15 font-semibold text-ink">{eye}</p>}<Big z={62}>{title}</Big><p className="max-w-620 t-18 leading-[1.55] text-muted ph:t-16">{sub}</p>{note && <p className="t-14 font-semibold text-muted">{note}</p>}</Hero>;
+export const Big = ({ children, z = 56 }: { children: ReactNode; z?: number }) => <h1 className="font-serif leading-[1.03] font-extrabold tracking-[-.03em] text-balance" style={{ fontSize: `clamp(${Math.min(z, 38)}px, ${(z / 11.5).toFixed(2)}vw, ${z}px)` }}>{children}</h1>;
+export const Head = H2;
+export const Go = ({ href, className, children, blank, ...r }: { href: string; className?: string; children: ReactNode; blank?: boolean; 'aria-current'?: 'page'; 'aria-label'?: string }) => (/^(https?:|mailto:)/.test(href) ? <a href={href} className={className} {...(blank ? { target: '_blank', rel: 'noopener noreferrer' } : {})} {...r}>{children}</a> : <Link href={href} className={className} {...r}>{children}</Link>);
+export const Back = ({ href, children }: { href: string; children: ReactNode }) => <Link href={href} className="inline-flex min-h-44 items-center gap-6 self-start t-14 font-semibold text-ink hover:underline"><Icon name="arrow-left" size={16} />{children}</Link>;
+export const Closing = ({ title, sub, button = 'Browse destinations', href = '/#all' }: { title: string; sub: string; button?: string; href?: string }) => <section><Wrap className="pt-16 pb-64 ph:pb-40"><div className="flex items-center justify-between gap-24 r-32 bg-leaf px-40 py-44 text-onleaf ph:flex-col ph:items-stretch ph:p-24"><div className="flex flex-col gap-8"><h2 className="f-44 leading-[1.04] ph:!text-[32px]">{title}</h2><p className="t-16 font-medium">{sub}</p></div><Link href={href} className="inline-flex min-h-56 flex-none items-center justify-center gap-10 rounded-full bg-navy px-22 t-16 font-semibold text-onn">{button}<Icon name="arrow-right" size={20} /></Link></div></Wrap></section>;
+/** One finished answer in the middle of a page: what happened, and what to do now. */
+export const EndCard = ({ icon, tone, title, children, action, reference, spin, level = 1, live }: { icon: IconName; tone: Tone; title: ReactNode; children?: ReactNode; action?: ReactNode; reference?: string; spin?: boolean; level?: 1 | 2; live?: boolean }) => {
+  const T = level === 1 ? 'h1' : 'h2';
+  return <div role={live ? 'status' : undefined} className="mx-auto flex w-full max-w-720 flex-col items-center gap-12 r-32 border border-line bg-surface px-28 py-44 text-center ph:px-18 ph:py-32">{spin ? <span aria-hidden="true" className="inline-flex size-72 flex-none items-center justify-center rounded-full bg-psoft text-ink"><Icon name={icon} size={32} className="animate-spin [animation-duration:2.4s]" /></span> : <Disc icon={icon} tone={tone} s={72} size={32} />}<T className="f-30">{title}</T>{children && <p className="max-w-500 t-16 leading-[1.55] text-muted">{children}</p>}{reference && <span className="max-w-full t-14 font-medium text-muted">Reference: <span className="mono-13 break-all text-fg">{reference}</span></span>}{action && <div className="mt-4 flex flex-wrap justify-center gap-10">{action}</div>}</div>;
+};
+export const Nums = ({ items, z = 15, tone = 'bg-psoft text-ink' }: { items: ReactNode[]; z?: number; tone?: string }) => <ol className="flex flex-col gap-12">{items.map((x, i) => <li key={i} className="flex items-start gap-12"><span className={clsx('flex size-28 flex-none items-center justify-center rounded-full t-13 font-bold', tone)}>{i + 1}</span><span className="min-w-0 flex-1 pt-3 leading-[1.5]" style={{ fontSize: z }}>{x}</span></li>)}</ol>;
+export const Lock = () => <span className="flex items-center gap-8 t-13 font-medium text-muted"><Icon name="lock" size={15} className="text-green" />Stripe secured. We never store card details.</span>;
+export const Tip = ({ children }: { children: ReactNode }) => <div className="flex items-start gap-10 r-18 bg-lsoft p-14 t-14 leading-[1.5] font-medium text-green"><Icon name="sparkles" size={17} className="mt-2" /><span>{children}</span></div>;
+export const Jump = ({ items }: { items: Array<[name: string, id: string]> }) => <nav aria-label="Jump to" className="flex flex-wrap items-center gap-8"><span className="t-14 font-semibold text-muted">Jump to</span>{items.map(([n, id]) => <a key={id} href={`#${id}`} className="inline-flex min-h-44 items-center rounded-full bg-surface px-16 t-14 font-semibold shadow-sm hover:text-ink">{n}</a>)}</nav>;
+export const Ticks = ({ items }: { items: string[] }) => <div className="flex flex-wrap gap-x-18 gap-y-8">{items.map((x) => <Tick key={x}>{x}</Tick>)}</div>;
+/** Structured data. `<` is written so that text can never close the tag. */
+export const Ld = ({ data }: { data: object | object[] }) => <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, '\\u003c') }} />;

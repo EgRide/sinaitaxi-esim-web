@@ -13,6 +13,8 @@
 // clicking the button would leave the user staring at a JSON
 // blob on the PHP host, so the button must stay hidden.
 import { useState } from 'react';
+import { Problem } from '@/ui/client';
+import { Btn } from '@/ui/kit';
 
 const ENABLED = process.env.NEXT_PUBLIC_GOOGLE_OAUTH_ENABLED === '1';
 
@@ -38,35 +40,16 @@ export const GoogleSignInButton: React.FC<{ next: string }> = ({ next }) => {
       window.location.href = body.url;
     } catch (err) {
       setBusy(false);
-      setError((err as Error).message);
+      setError(`Google sign-in did not open: ${(err as Error).message}. Use your email instead.`);
     }
   };
 
-  return (
-    <div className="space-y-3 mb-4">
-      <button
-        type="button"
-        onClick={onClick}
-        disabled={busy}
-        className="w-full flex items-center justify-center gap-3 rounded-full bg-white border border-ink-200 hover:border-ink-400 disabled:opacity-60 px-4 py-3 text-sm font-semibold text-ink-900 transition shadow-sm"
-        aria-label="Continue with Google">
-        <GoogleGlyph />
-        {busy ? 'Redirecting…' : 'Continue with Google'}
-      </button>
-      {error ? (
-        <p className="text-xs text-red-700 bg-red-50 rounded-lg px-3 py-2">{error}</p>
-      ) : null}
-      <div className="flex items-center gap-3 text-[11px] uppercase tracking-widest text-ink-400">
-        <span className="flex-1 h-px bg-ink-100" />
-        <span>or use email</span>
-        <span className="flex-1 h-px bg-ink-100" />
-      </div>
-    </div>
-  );
+  return <div className="flex flex-col gap-16"><Btn kind="line" h={54} full onClick={() => void onClick()} disabled={busy}><GoogleGlyph />{busy ? 'Redirecting…' : 'Continue with Google'}</Btn><Problem error={error} />
+    <div className="flex items-center gap-12 t-13 font-semibold text-muted"><span className="h-1 flex-1 bg-line" />or use email<span className="h-1 flex-1 bg-line" /></div></div>;
 };
 
 const GoogleGlyph: React.FC = () => (
-  <svg viewBox="0 0 48 48" className="h-5 w-5" aria-hidden>
+  <svg viewBox="0 0 48 48" width="20" height="20" aria-hidden>
     <path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3a12 12 0 0 1-11.3 8 12 12 0 1 1 8-21l5.7-5.6A20 20 0 1 0 44 24c0-1.2-.1-2.4-.4-3.5Z" />
     <path fill="#FF3D00" d="m6.3 14.7 6.6 4.8A12 12 0 0 1 24 12c3 0 5.7 1.2 7.8 3l5.7-5.6A20 20 0 0 0 6.3 14.7Z" />
     <path fill="#4CAF50" d="M24 44a20 20 0 0 0 13.6-5.3l-6.3-5.3a12 12 0 0 1-17.7-6.4l-6.6 5A20 20 0 0 0 24 44Z" />

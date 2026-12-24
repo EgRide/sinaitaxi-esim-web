@@ -1,15 +1,19 @@
 'use client';
 
-import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { CheckCircle2, Clock, Database } from 'lucide-react';
 import { api, type TopupDetail } from '@/lib/api';
 import { fmtPrice } from '@/lib/price';
 import { orderPhase, pollEveryMs } from '@/lib/orderPhase';
+import { COMPANY, MAIL } from '@/site/info';
+import { EndCard } from '@/site/parts';
+import { Btn, Disc, P } from '@/ui/kit';
 
-export const TopupPoller: React.FC<{ initial: TopupDetail; accessToken?: string }> = ({
+const Mail = () => <a className="font-semibold text-ink underline" href={MAIL}>{COMPANY.email}</a>;
+
+export const TopupPoller: React.FC<{ initial: TopupDetail; accessToken?: string; /** The eSIM this data went to, with its own key when the link carried one. */ back: string }> = ({
   initial,
   accessToken,
+  back,
 }) => {
   const [topup, setTopup] = useState(initial);
 
@@ -34,107 +38,19 @@ export const TopupPoller: React.FC<{ initial: TopupDetail; accessToken?: string 
     return () => { cancelled = true; clearInterval(id); };
   }, [topup.id, every, accessToken]);
 
-  if (phase === 'checking') {
-    return (
-      <div className="rounded-3xl border border-amber-200 bg-amber-50 p-6">
-        <h1 className="text-xl font-bold">We&apos;re checking your payment</h1>
-        <p className="text-sm text-ink-700 mt-2">
-          Some payments get a quick check by our team. Once it&apos;s approved, the data is added to your
-          eSIM and we email <strong>{topup.email}</strong>. If we can&apos;t approve it, the full amount goes
-          back to your card.
-        </p>
-        <p className="text-xs text-ink-500 mt-3">Reference: {topup.id}</p>
-      </div>
-    );
-  }
+  const go = <Btn kind="line" icon="arrow-left" href={back}>Back to your eSIM</Btn>; const who = <strong className="text-fg">{topup.email}</strong>; const shared = { reference: topup.id, action: go };
+  if (phase === 'checking') return <EndCard live icon="shield-check" tone="blue" title="We’re checking your payment" {...shared}>Some payments get a quick check by our team. Once it’s approved, the data is added to your eSIM and we email {who}. If we can’t approve it, the full amount goes back to your card.</EndCard>;
+  if (phase === 'refunded') return <EndCard icon="check" tone="green" title="This top-up was refunded" {...shared}>The money goes back to the card you paid with. How long it takes to show depends on your bank. Questions: <Mail />.</EndCard>;
+  if (phase === 'refunding') return <EndCard icon="undo-2" tone="blue" title="Your refund is on its way" {...shared}>The money goes back to the card you paid with. How long it takes to show depends on your bank. Questions: <Mail />.</EndCard>;
+  if (phase === 'cancelled') return <EndCard icon="x" tone="warn" title="This top-up was not completed" {...shared}>The payment was not finished, so nothing was charged.</EndCard>;
+  if (phase === 'other') return <EndCard icon="search" tone="grey" title="We’re looking at this top-up" {...shared}>It isn’t ready to show here. Email <Mail /> with the reference below and we’ll help.</EndCard>;
+  /* The payment is only known to be through once the service says so. */
+  if (phase === 'awaiting_payment') return <EndCard live spin icon="refresh-cw" tone="blue" title="Confirming your payment…" {...shared}>Your new data will be added to your eSIM in a few seconds. You can leave this page open.</EndCard>;
+  if (phase === 'preparing') return <EndCard live spin icon="refresh-cw" tone="blue" title="Activating your top-up…" {...shared}>Your payment went through. We’re attaching the new data to your eSIM. This usually takes a few seconds.</EndCard>;
+  if (phase === 'failed') return <EndCard icon="triangle-alert" tone="danger" title="Top-up failed" {...shared}>Your payment was received but the top-up couldn’t be attached to your eSIM. Our team has been notified and will contact you at {who} with a full refund or alternative.</EndCard>;
 
-  if (phase === 'refunding' || phase === 'refunded' || phase === 'cancelled' || phase === 'other') {
-    return (
-      <div className="rounded-3xl border border-ink-100 bg-white p-6">
-        <h1 className="text-xl font-bold">
-          {phase === 'refunded' ? 'This top-up was refunded'
-            : phase === 'refunding' ? 'Your refund is on its way'
-            : phase === 'cancelled' ? 'This top-up was not completed'
-            : "We're looking at this top-up"}
-        </h1>
-        <p className="text-sm text-ink-600 mt-2">
-          {phase === 'cancelled'
-            ? 'The payment was not finished, so nothing was charged.'
-            : <>Questions: <a className="underline" href="mailto:sales@sinaitaxi.com">sales@sinaitaxi.com</a>.</>}
-        </p>
-        <p className="text-xs text-ink-500 mt-3">Reference: {topup.id}</p>
-      </div>
-    );
-  }
-
-  if (phase === 'awaiting_payment' || phase === 'preparing') {
-    return (
-      <div className="flex flex-col items-center gap-4 py-16">
-        <div className="animate-spin h-10 w-10 rounded-full border-4 border-brand-500 border-t-transparent" />
-        <h1 className="text-xl font-bold">Activating your top-up…</h1>
-        <p className="text-sm text-ink-600 text-center max-w-sm">
-          Your payment went through. We're attaching the new data
-          to your eSIM. This usually takes a few seconds.
-        </p>
-      </div>
-    );
-  }
-
-  if (phase === 'failed') {
-    return (
-      <div className="rounded-3xl border border-red-200 bg-red-50 p-6">
-        <h1 className="text-xl font-bold text-red-900">Top-up failed</h1>
-        <p className="text-sm text-red-800 mt-2">
-          Your payment was received but the top-up couldn't be
-          attached to your eSIM. Our team has been notified and
-          will contact you at <strong>{topup.email}</strong> with
-          a full refund or alternative.
-        </p>
-        <p className="text-xs text-red-700 mt-3">Reference: {topup.id}</p>
-      </div>
-    );
-  }
-
-  return (
-    <div className="rounded-3xl border border-emerald-200 bg-emerald-50 p-6">
-      <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-emerald-700">
-        <CheckCircle2 className="h-4 w-4" /> Top-up active
-      </span>
-      <h1 className="mt-2 text-2xl font-extrabold tracking-tight">
-        {topup.package.isUnlimited ? 'Unlimited data' : topup.package.data} added
-      </h1>
-      <p className="text-sm text-ink-700 mt-1">
-        Your eSIM now has fresh data attached. Receipt sent to{' '}
-        <strong>{topup.email}</strong>.
-      </p>
-
-      <div className="mt-5 grid sm:grid-cols-2 gap-3">
-        <div className="bg-white rounded-2xl p-4">
-          <div className="text-xs uppercase tracking-wider text-ink-500 font-semibold">Data added</div>
-          <div className="mt-1 flex items-center gap-1.5 text-xl font-extrabold tracking-tight">
-            <Database className="h-4 w-4 text-ink-500" />
-            {topup.package.isUnlimited ? 'Unlimited' : topup.package.data}
-          </div>
-        </div>
-        <div className="bg-white rounded-2xl p-4">
-          <div className="text-xs uppercase tracking-wider text-ink-500 font-semibold">Validity</div>
-          <div className="mt-1 flex items-center gap-1.5 text-xl font-extrabold tracking-tight">
-            <Clock className="h-4 w-4 text-ink-500" />
-            {topup.package.validity} days
-          </div>
-        </div>
-      </div>
-
-      <div className="mt-5 flex items-center justify-between text-sm text-ink-600">
-        <span>Total charged</span>
-        <span className="font-bold">{fmtPrice(topup.retailPrice, topup.currency)}</span>
-      </div>
-
-      <Link
-        href={`/orders/${topup.parentOrderId}`}
-        className="mt-6 inline-flex items-center justify-center w-full rounded-2xl bg-ink-900 text-white font-semibold py-3 hover:bg-ink-800 transition">
-        Back to your eSIM
-      </Link>
-    </div>
-  );
+  const data = topup.package.isUnlimited ? 'Unlimited' : topup.package.data;
+  const box = (a: string, b: string) => <div className="flex flex-col gap-4 r-20 bg-fill p-16"><dt className="t-13 font-medium text-muted">{a}</dt><dd className="f-24">{b}</dd></div>;
+  return <div className="mx-auto flex w-full max-w-620 flex-col gap-18 r-26 border border-line bg-surface p-28 ph:p-18"><div className="flex flex-col items-center gap-12 text-center"><Disc icon="check" tone="leaf" s={72} size={32} /><span className="t-15 font-semibold text-green">Top-up active</span><h1 className="f-44 ph:!text-[36px]">{topup.package.isUnlimited ? 'Unlimited data' : topup.package.data} added</h1><P>Your eSIM now has fresh data attached. Receipt sent to {who}.</P></div>
+    <dl className="grid grid-cols-2 gap-12">{box('Data added', data)}{box('Validity', `${topup.package.validity} ${topup.package.validity === 1 ? 'day' : 'days'}`)}</dl><div className="flex items-center justify-between border-t border-line pt-14"><span className="t-15 font-semibold">Total charged</span><span className="f-24">{fmtPrice(topup.retailPrice, topup.currency)}</span></div><Btn h={54} full after="arrow-right" href={back}>Back to your eSIM</Btn></div>;
 };

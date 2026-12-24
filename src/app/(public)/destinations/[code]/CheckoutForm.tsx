@@ -1,31 +1,28 @@
-// Inline checkout within an expanded package card. Two stages:
-//   1. EMAIL  — collect email, hit /v1/checkout, receive Stripe
-//               PaymentIntent client secret.
-//   2. PAYING — render Stripe Elements PaymentElement, confirm,
-//               then redirect to /orders/{id} for the fulfilment
-//               poller.
+// Inline checkout within an opened plan. Two stages:
+//   1. START  — the signed-in customer agrees and continues: /v1/checkout answers with a Stripe client secret.
+//   2. PAYING — PaymentStep (below), shown by PackageList in place of the plans, then /orders/{id}.
 'use client';
 
 import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { loadStripe, type Stripe } from '@stripe/stripe-js';
-import {
-  Elements,
-  PaymentElement,
-  useStripe,
-  useElements,
-} from '@stripe/react-stripe-js';
-import Link from 'next/link';
-import { ShieldCheck, ArrowRight, Lock, LogIn } from 'lucide-react';
+import { Elements, useStripe, useElements } from '@stripe/react-stripe-js';
+import { said } from '@/buy/errors';
+import { PayBox, PolicyAgreement, Sum, cardLook } from '@/buy/pay';
 import { api, type CustomerPackage } from '@/lib/api';
-import { cn } from '@/lib/cn';
+import { switchAccountAction } from '@/lib/customer-switch';
 import { fmtPrice } from '@/lib/price';
+import { Lock, SimCard } from '@/site/parts';
+import { Dialog, Problem } from '@/ui/client';
+import { Avatar, Btn, Card, H3, Icon, P } from '@/ui/kit';
 
 export interface CheckoutUser {
   id: string;
   email: string;
   fullName?: string | null;
 }
+/** An order that waits for its payment. */
+export interface Started { orderId: string; accessToken?: string; clientSecret: string }
 
 interface Props {
   pkg: CustomerPackage;
@@ -33,11 +30,11 @@ interface Props {
   user: CheckoutUser | null;
   /** Path to come back to after login (`/destinations/[code]`). */
   loginNext: string;
-  /** ISO 3166 alpha-2 of the country page the customer is browsing.
-   *  Forwarded to /v1/checkout so the order remembers the chosen
-   *  destination — drives the flag rendered on My eSIMs even for
-   *  regional and global packages that span many countries. */
+  /** ISO 3166 alpha-2 of the country page the customer is browsing. Forwarded to /v1/checkout so the order
+   *  remembers the chosen destination, even for regional and global plans that span many countries. */
   selectedCountryCode: string;
+  onStarted: (s: Started) => void;
+  onRefused: (message: string) => void;
 }
 
 let _stripe: Promise<Stripe | null> | null = null;
@@ -49,23 +46,12 @@ const stripePromise = (): Promise<Stripe | null> => {
   return _stripe;
 };
 
-export const CheckoutForm: React.FC<Props> = ({ pkg, user, loginNext, selectedCountryCode }) => {
-  const [orderId, setOrderId] = useState<string | null>(null);
-  /**
-   * ⚠️ RETURNED ONCE, AND IT IS THE ONLY WAY BACK INTO THIS ORDER.
-   * An order id stopped being enough to open its own receipt, so
-   * every link this flow builds has to carry the capability the API
-   * minted for this buyer.
-   */
-  const [accessToken, setAccessToken] = useState<string | undefined>(undefined);
-  const [clientSecret, setClientSecret] = useState<string | null>(null);
+export const CheckoutForm: React.FC<Props> = ({ pkg, user, loginNext, selectedCountryCode, onStarted, onRefused }) => {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  // Customer must tick the policy box before we let them spend
-  // money. We pass `agreed` into the Stripe step so the same
-  // gate applies on the Pay button too — agreement is a single
-  // checkout-wide checkbox the customer ticks once.
+  // Customer must tick the policy box before we let them spend money.
   const [agreed, setAgreed] = useState(false);
+  const [switching, setSwitching] = useState(false);
 
   const onStart = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -86,146 +72,46 @@ export const CheckoutForm: React.FC<Props> = ({ pkg, user, loginNext, selectedCo
            purchase because their history matches on address too. */
         selectedCountryCode,
       });
-      setOrderId(res.orderId);
-      setAccessToken(res.accessToken);
-      setClientSecret(res.clientSecret);
+      /**
+       * ⚠️ THE KEY IS RETURNED ONCE, AND IT IS THE ONLY WAY BACK INTO THIS ORDER.
+       * An order id stopped being enough to open its own receipt, so every link
+       * this flow builds has to carry the capability the API minted for this buyer.
+       */
+      onStarted({ orderId: res.orderId, accessToken: res.accessToken, clientSecret: res.clientSecret });
     } catch (err) {
-      setError((err as Error).message);
+      const m = said(err); setError(m); onRefused(m);
     } finally {
       setBusy(false);
     }
   };
 
-  const elementsOptions = useMemo(
-    () => clientSecret
-      ? { clientSecret, appearance: { theme: 'stripe' as const, variables: { colorPrimary: '#1E5EFF', borderRadius: '12px' } } }
-      : undefined,
-    [clientSecret],
-  );
-
-  if (clientSecret && orderId) {
-    return (
-      <Elements stripe={stripePromise()} options={elementsOptions}>
-        <PaymentStep orderId={orderId} pkg={pkg} />
-      </Elements>
-    );
-  }
-
-  // Not signed in → show login gate instead of the email form.
+  // Not signed in → show login gate instead of the form.
   if (!user) {
-    return (
-      <div className="rounded-2xl border border-brand-100 bg-brand-50/50 p-5 sm:p-6">
-        <div className="flex items-start gap-3">
-          <span className="grid place-items-center w-10 h-10 rounded-2xl bg-white border border-brand-200 flex-shrink-0">
-            <LogIn className="h-4 w-4 text-brand-600" />
-          </span>
-          <div className="flex-1 min-w-0">
-            <h3 className="font-bold text-ink-900">Sign in to buy this eSIM</h3>
-            <p className="text-sm text-ink-600 mt-1">
-              Same account as the Sinai Taxi mobile app. Sign in so we can
-              email you the QR code, save it under <strong>My eSIMs</strong>,
-              and let you top it up later.
-            </p>
-            <div className="mt-4 flex flex-wrap gap-2">
-              <Link
-                href={`/login?next=${encodeURIComponent(loginNext)}`}
-                className="btn-primary !py-2.5 !px-4 !text-sm">
-                <LogIn className="h-4 w-4" />
-                Sign in to continue
-              </Link>
-              <Link
-                href={`/login?mode=signup&next=${encodeURIComponent(loginNext)}`}
-                className="btn-secondary !py-2.5 !px-4 !text-sm">
-                Create an account
-              </Link>
-            </div>
-          </div>
-        </div>
-      </div>
-    );
+    return <div className="flex flex-col gap-14"><H3 z={24}>Sign in to buy this eSIM</H3><P>Same account as the Sinai Taxi mobile app. Sign in so we can email you the link to your QR code, save it under <strong className="text-fg">My eSIMs</strong>, and let you top it up later.</P>
+      <Btn href={`/login?next=${encodeURIComponent(loginNext)}`} h={54} after="arrow-right" full>Sign in to continue</Btn><Btn href={`/login?mode=signup&next=${encodeURIComponent(loginNext)}`} kind="line" h={54} full>Create an account</Btn></div>;
   }
 
-  return (
-    <form onSubmit={onStart} className="space-y-3">
-      <div className="rounded-2xl border border-ink-100 bg-ink-50/40 px-4 py-3 flex items-center justify-between gap-3">
-        <div className="min-w-0">
-          <div className="text-xs font-bold uppercase tracking-wide text-ink-500">
-            Signed in as
-          </div>
-          <div className="font-semibold text-ink-900 truncate">
-            {user.fullName || user.email}
-          </div>
-        </div>
-        <Link
-          href={`/login?next=${encodeURIComponent(loginNext)}`}
-          className="text-xs font-semibold text-ink-500 hover:text-ink-900 whitespace-nowrap">
-          Switch account
-        </Link>
-      </div>
-
-      <PolicyAgreement agreed={agreed} onChange={setAgreed} />
-
-      <button
-        type="submit"
-        disabled={busy || !agreed}
-        className={cn('btn-primary !w-full !py-3.5 disabled:bg-ink-300 disabled:cursor-not-allowed')}>
-        {busy ? 'Preparing…' : (
-          <>
-            Continue · {fmtPrice(pkg.retailPrice, pkg.currency)}
-            <ArrowRight className="h-4 w-4" />
-          </>
-        )}
-      </button>
-
-      {error ? (
-        <p className="text-xs text-red-700 bg-red-50 rounded-lg px-3 py-2">
-          {error}
-        </p>
-      ) : null}
-
-      <p className="inline-flex items-center gap-1.5 text-xs text-ink-500">
-        <ShieldCheck className="h-3.5 w-3.5 text-green-600" />
-        Stripe-secured · We never store card details
-      </p>
+  return <>
+    <form onSubmit={onStart} className="flex flex-col gap-16">
+      <div className="flex flex-wrap items-center gap-12 r-18 bg-surface p-12"><Avatar name={user.fullName || user.email} s={40} tone="blue" /><span className="flex min-w-0 flex-1 flex-col gap-2"><span className="t-13 text-muted">Signed in as</span><span className="overflow-hidden t-14 font-semibold text-ellipsis">{user.email}</span></span><Btn kind="ghost" onClick={() => setSwitching(true)}>Switch account</Btn></div>
+      <PolicyAgreement agreed={agreed} onChange={(v) => { setAgreed(v); if (v) setError(null); }} />
+      <Btn type="submit" h={54} full busy={busy} disabled={busy || !agreed} icon={busy ? 'refresh-cw' : undefined} after={busy ? undefined : 'arrow-right'}>{busy ? 'Preparing…' : `Continue, ${fmtPrice(pkg.retailPrice, pkg.currency)}`}</Btn>
+      <Problem error={error} /><Lock />
     </form>
-  );
+    <Dialog open={switching} onClose={() => setSwitching(false)} title="Switch account?" foot={<><Btn kind="line" onClick={() => setSwitching(false)}>Stay signed in</Btn><form action={switchAccountAction} className="flex ph:flex-col"><input type="hidden" name="next" value={loginNext} /><Btn type="submit">Sign out and switch</Btn></form></>}><P>You are signed in as {user.email}. We’ll sign you out and bring you back to this plan after you sign in again.</P></Dialog>
+  </>;
 };
-
-// Single source of truth for the policy checkbox copy. Used in
-// both checkout flows (destinations + top-ups) — keep the wording
-// here so the legal text stays consistent across the funnel.
-export const PolicyAgreement: React.FC<{ agreed: boolean; onChange: (v: boolean) => void }> = ({ agreed, onChange }) => (
-  <label className="flex items-start gap-3 rounded-2xl border border-ink-100 bg-white px-4 py-3 cursor-pointer hover:border-ink-200 transition">
-    <input
-      type="checkbox"
-      checked={agreed}
-      onChange={(e) => onChange(e.target.checked)}
-      className="mt-0.5 h-4 w-4 rounded border-ink-300 text-brand-600 focus:ring-brand-500 focus:ring-2 cursor-pointer flex-shrink-0"
-    />
-    <span className="text-xs leading-relaxed text-ink-700">
-      I have read and agree to the{' '}
-      <Link
-        href="/terms"
-        target="_blank"
-        className="font-semibold text-brand-600 hover:text-brand-700 underline-offset-2 hover:underline">
-        Terms of Service
-      </Link>
-      {' '}and{' '}
-      <Link
-        href="/refund-policy"
-        target="_blank"
-        className="font-semibold text-brand-600 hover:text-brand-700 underline-offset-2 hover:underline">
-        Refund Policy
-      </Link>
-      . I understand that <strong>installed eSIMs and unused data are non-refundable</strong>,
-      and that refunds apply only to provisioning failures or unresolved technical faults.
-    </span>
-  </label>
-);
 
 /** Where a paid order lands, carrying the key that opens it. */
 const receiptHref = (orderId: string, accessToken?: string): string =>
   `/orders/${orderId}${accessToken ? `?t=${encodeURIComponent(accessToken)}` : ''}`;
+
+export const PayPage = ({ started, pkg, country, onBack }: { started: Started; pkg: CustomerPackage; country: string; onBack: () => void }) => {
+  const options = useMemo(() => ({ clientSecret: started.clientSecret, appearance: cardLook() }), [started.clientSecret]);
+  return <div className="flex flex-col gap-12"><button type="button" onClick={onBack} className="flex min-h-44 items-center gap-6 self-start t-14 font-semibold text-ink hover:underline"><Icon name="arrow-left" size={16} />Change plan</button>
+    <div className="grid grid-cols-[1.25fr_1fr] items-start gap-28 ph:grid-cols-1"><div className="flex flex-col gap-18"><h1 tabIndex={-1} ref={(n) => { n?.focus({ preventScroll: true }); }} className="f-44 outline-none ph:!text-[34px]">Pay for your eSIM</h1><Card pad={26}><Elements key={started.clientSecret} stripe={stripePromise()} options={options}><PaymentStep orderId={started.orderId} accessToken={started.accessToken} pkg={pkg} /></Elements></Card></div>
+      <aside aria-label="Your plan" className="flex flex-col gap-16"><SimCard country={country} data={pkg.data} days={`${pkg.validity} days`} z={40} /><Sum rows={[[`${pkg.data}, ${pkg.validity} days`, fmtPrice(pkg.retailPrice, pkg.currency)], ...(pkg.operatorName ? [['Network', pkg.operatorName] as [string, string]] : [])]} total={pkg.retailPrice} currency={pkg.currency} /></aside></div></div>;
+};
 
 const PaymentStep: React.FC<{ orderId: string; accessToken?: string; pkg: CustomerPackage }> = ({ orderId, accessToken, pkg }) => {
   const stripe = useStripe();
@@ -256,23 +142,5 @@ const PaymentStep: React.FC<{ orderId: string; accessToken?: string; pkg: Custom
     router.push(receiptHref(orderId, accessToken));
   };
 
-  return (
-    <form onSubmit={onPay} className="flex flex-col gap-4">
-      <PaymentElement />
-      {error ? (
-        <p className="text-xs text-red-700 bg-red-50 rounded-lg px-3 py-2">{error}</p>
-      ) : null}
-      <button
-        type="submit"
-        disabled={!stripe || submitting}
-        className={cn('btn-primary disabled:bg-ink-300')}>
-        {submitting ? 'Processing…' : (
-          <>
-            <Lock className="h-4 w-4" />
-            Pay {fmtPrice(pkg.retailPrice, pkg.currency)}
-          </>
-        )}
-      </button>
-    </form>
-  );
+  return <PayBox onPay={onPay} submitting={submitting} off={!stripe} error={error} label={`Pay ${fmtPrice(pkg.retailPrice, pkg.currency)}`} />;
 };
